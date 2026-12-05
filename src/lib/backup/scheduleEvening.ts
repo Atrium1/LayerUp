@@ -69,12 +69,21 @@ export async function cancelEveningHizalama() {
   await LocalNotifications.cancel({ notifications: [{ id: NOTIF_ID }] })
 }
 
+function isHizalamaExtra(extra: unknown): boolean {
+  return (
+    !!extra &&
+    typeof extra === 'object' &&
+    (extra as { kind?: string }).kind === 'hizalama'
+  )
+}
+
 export async function registerHizalamaListeners() {
   if (!Capacitor.isNativePlatform()) return
 
   await LocalNotifications.addListener(
     'localNotificationReceived',
-    async () => {
+    async (notification) => {
+      if (!isHizalamaExtra(notification.extra)) return
       try {
         await writeEveningBackupFile()
       } catch (e) {
@@ -87,7 +96,8 @@ export async function registerHizalamaListeners() {
 
   await LocalNotifications.addListener(
     'localNotificationActionPerformed',
-    async () => {
+    async (event) => {
+      if (!isHizalamaExtra(event.notification?.extra)) return
       try {
         await writeEveningBackupFile()
       } catch {

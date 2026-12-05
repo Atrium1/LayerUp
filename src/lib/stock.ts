@@ -2,6 +2,7 @@ import type { FilamentSpool, PlateGramLine, StockReason } from '../types'
 import { db } from './db/dexie'
 import { id, nowIso } from './id'
 import { sumPlateGrams } from './costing'
+import { notifyLowStockOnce } from './notifications'
 
 export async function applyStockMovement(opts: {
   workshopId: string
@@ -14,6 +15,7 @@ export async function applyStockMovement(opts: {
   const spool = await db.spools.get(opts.spoolId)
   if (!spool) throw new Error('Filament bulunamadı')
 
+  const wasLow = spool.remainingGrams <= spool.lowStockGrams
   const next = Math.max(0, spool.remainingGrams + opts.deltaGrams)
   const updated: FilamentSpool = {
     ...spool,
@@ -34,6 +36,11 @@ export async function applyStockMovement(opts: {
       createdAt: nowIso(),
     })
   })
+
+  if (!wasLow && next <= spool.lowStockGrams) {
+    const label = `${spool.brand ? spool.brand + ' ' : ''}${spool.material} ${spool.color}`
+    await notifyLowStockOnce(`spool:${spool.id}`, label)
+  }
 
   return updated
 }

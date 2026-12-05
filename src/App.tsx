@@ -17,6 +17,7 @@ import { KarPage } from './routes/KarPage'
 import { IsyerleriPage } from './routes/IsyerleriPage'
 import { MusteriKatalogPage } from './routes/MusteriKatalogPage'
 import { SiparislerPage } from './routes/SiparislerPage'
+import { YazicilarPage } from './routes/YazicilarPage'
 import { useEffect } from 'react'
 import { getProfile } from './lib/workshop'
 import { flushCalendarOutbox } from './lib/calendarOutbox'
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="plan" element={<PlanPage />} />
               <Route path="kar" element={<KarPage />} />
               <Route path="isyerleri" element={<IsyerleriPage />} />
+              <Route path="yazicilar" element={<YazicilarPage />} />
               <Route path="siparisler" element={<SiparislerPage />} />
               <Route path="ayarlar" element={<AyarlarPage />} />
               <Route path="daha" element={<DahaPage />} />

@@ -7,6 +7,7 @@ export function DahaPage() {
     { to: '/teklif', label: t('moreQuote') },
     { to: '/plan', label: t('morePlan') },
     { to: '/kar', label: t('moreProfit') },
+    { to: '/yazicilar', label: t('printersTitle') },
     { to: '/isyerleri', label: t('moreWorkplaces') },
     { to: '/m', label: t('moreCatalog') },
     { to: '/siparisler', label: t('moreOrders') },

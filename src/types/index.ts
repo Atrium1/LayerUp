@@ -212,10 +212,47 @@ export interface MaintenanceLog {
 export interface MachineState {
   id: string
   workshopId: string
+  /** Matches Printer.id when multi-printer is enabled. */
+  printerId?: string | null
   status: MachineStatus
   activeJobId?: string | null
   cumulativePrintHours: number
   lastMaintenanceHours: number
+  updatedAt: string
+}
+
+export type ConsumableCategory = 'packaging' | 'spare' | 'other'
+
+export interface Consumable {
+  id: string
+  workshopId: string
+  name: string
+  category: ConsumableCategory
+  qty: number
+  unit: 'pcs'
+  lowStockQty: number
+  unitCost?: number | null
+  notes?: string
+  /** When true, mark-delivered decrements qty by 1 if job had packaging cost. */
+  defaultPackaging?: boolean
+  archivedAt?: string | null
+  updatedAt: string
+}
+
+export interface PrinterBambuLan {
+  host: string
+  accessCode: string
+  serial: string
+}
+
+export interface Printer {
+  id: string
+  workshopId: string
+  name: string
+  model?: string
+  isPrimary: boolean
+  bambu?: PrinterBambuLan | null
+  archivedAt?: string | null
   updatedAt: string
 }
 

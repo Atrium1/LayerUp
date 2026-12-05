@@ -9,6 +9,7 @@ import {
   cancelJob,
   completeJob,
   failJob,
+  markJobDelivered,
   reorderJob,
   startJob,
 } from '../lib/jobs'
@@ -231,9 +232,7 @@ export function IsDetailPage() {
           <button
             type="button"
             className="btn-secondary col-span-2"
-            onClick={() =>
-              void db.jobs.update(job.id, { status: 'delivered', updatedAt: nowIso() })
-            }
+            onClick={() => void markJobDelivered(job.id)}
           >
             {t('jobMarkDelivered')}
           </button>

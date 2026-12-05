@@ -2,6 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import type {
   AppReminder,
   CalendarOutboxItem,
+  Consumable,
   CostSettings,
   Customer,
   CustomerOrder,
@@ -13,6 +14,7 @@ import type {
   LocalProfile,
   MachineState,
   MaintenanceLog,
+  Printer,
   ProductTemplate,
   StockMovement,
   Workplace,
@@ -39,6 +41,8 @@ export class LayerUpDB extends Dexie {
   calendarOutbox!: EntityTable<CalendarOutboxItem, 'id'>
   reminders!: EntityTable<AppReminder, 'id'>
   profile!: EntityTable<LocalProfile, 'id'>
+  consumables!: EntityTable<Consumable, 'id'>
+  printers!: EntityTable<Printer, 'id'>
 
   constructor() {
     super('layerup')
@@ -61,6 +65,14 @@ export class LayerUpDB extends Dexie {
       calendarOutbox: 'id, workshopId, jobId, createdAt',
       reminders: 'id, workshopId, dueAt, read, kind',
       profile: 'id',
+    })
+    this.version(2).stores({
+      consumables: 'id, workshopId, category, archivedAt',
+    })
+    this.version(3).stores({
+      printers: 'id, workshopId, isPrimary, archivedAt',
+      machine: 'id, workshopId, printerId',
+      jobs: 'id, workshopId, status, customerId, templateId, updatedAt, customerOrderId, machineId',
     })
   }
 }

@@ -75,6 +75,15 @@ Capacitor WebView, Chrome’daki veriyi **otomatik taşımaz**.
 
 WhatsApp’a kullanıcı dokunmadan otomatik mesaj **gönderilmez** (Android kısıtı).
 
+## Bambu LAN canlı durum (Level 1)
+
+- Telefon ve yazıcı **aynı Wi‑Fi**’de olmalı (uzak cloud durum yok).
+- **Ayarlar → Bambu LAN durum**: IP, LAN erişim kodu, cihaz seri no.
+- Gerçek MQTT yalnızca **APK**’da (`@capgo/capacitor-mqtt`). Tarayıcıda kısa demo.
+- Sadece **okuma** (basıyor / boş / % / kalan süre). Pause/print komutu yok.
+- Durum için Developer Mode şart değil; komut göndermek (ileride) için gerekebilir.
+- Plate bitiş / düşük stok bildirimleri APK’da LocalNotifications kullanır; Android Doze zamanlamayı geciktirebilir. Akşam yedek bildirimi (`id 21001`) ile çakışmaz.
+
 ## Sorun giderme
 
 | Sorun | Çözüm |

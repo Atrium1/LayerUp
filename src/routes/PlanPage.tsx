@@ -18,11 +18,20 @@ export function PlanPage() {
       .filter((j) => j.status === 'queued' || j.status === 'printing')
       .toArray()
     const jobMap = new Map(jobs.map((j) => [j.id, j]))
+    const printers = await db.printers.where('workshopId').equals(profile.workshopId).toArray()
+    const printerMap = new Map(printers.map((p) => [p.id, p.name]))
     const plates = await db.jobPlates.toArray()
     return plates
       .filter((p) => jobMap.has(p.jobId) && p.scheduledDay)
       .sort((a, b) => (a.scheduledStart ?? '').localeCompare(b.scheduledStart ?? ''))
-      .map((p) => ({ plate: p, job: jobMap.get(p.jobId)! }))
+      .map((p) => {
+        const job = jobMap.get(p.jobId)!
+        return {
+          plate: p,
+          job,
+          printerName: printerMap.get(job.machineId) ?? job.machineId,
+        }
+      })
   }, [profile?.workshopId])
 
   const byDay = new Map<string, typeof rows>()
@@ -48,19 +57,21 @@ export function PlanPage() {
             {format(parseISO(day), 'd MMMM yyyy, EEEE', { locale: dateLocale })}
           </h3>
           <div className="space-y-2">
-            {items!.map(({ plate, job }) => (
+            {items!.map(({ plate, job, printerName }) => (
               <Link key={plate.id} to={`/isler/${job.id}`} className="card-panel block p-3">
                 <div className="font-semibold">
                   {plate.name} — {job.title}
                 </div>
                 <div className="text-xs text-ink/60">
+                  {printerName} ·{' '}
                   {plate.scheduledStart &&
-                    format(parseISO(plate.scheduledStart), 'HH:mm', { locale: tr })}
+                    format(parseISO(plate.scheduledStart), 'HH:mm', { locale: dateLocale })}
                   {' – '}
                   {plate.scheduledEnd &&
-                    format(parseISO(plate.scheduledEnd), 'HH:mm', { locale: tr })}
+                    format(parseISO(plate.scheduledEnd), 'HH:mm', { locale: dateLocale })}
                   {' · '}
-                  {plate.hours}s
+                  {plate.hours}
+                  {t('hoursShort')}
                 </div>
               </Link>
             ))}

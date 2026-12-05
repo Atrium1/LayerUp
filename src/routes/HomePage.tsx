@@ -5,9 +5,11 @@ import { enUS, tr } from 'date-fns/locale'
 import { db } from '../lib/db/dexie'
 import { useMachine, useProfile } from '../hooks/useWorkshop'
 import { lowStockSpools } from '../lib/stock'
+import { lowStockConsumables } from '../lib/consumables'
 import { markReminderRead } from '../lib/notifications'
 import { HizalamaBanner } from '../components/HizalamaBanner'
 import { useI18n } from '../i18n/I18nProvider'
+import { useBambuLive } from '../hooks/useBambuLive'
 
 export function HomePage() {
   const { t, locale } = useI18n()
@@ -15,6 +17,21 @@ export function HomePage() {
   const { profile } = useProfile()
   const workshopId = profile?.workshopId
   const machine = useMachine(workshopId)
+  const { snap, live } = useBambuLive(true)
+
+  const printers = useLiveQuery(
+    async () =>
+      workshopId
+        ? db.printers
+            .where('workshopId')
+            .equals(workshopId)
+            .filter((p) => !p.archivedAt)
+            .toArray()
+        : [],
+    [workshopId],
+  )
+  const primaryPrinter =
+    (printers ?? []).find((p) => p.isPrimary) ?? (printers ?? [])[0]
 
   const activeJob = useLiveQuery(
     async () => (machine?.activeJobId ? db.jobs.get(machine.activeJobId) : undefined),
@@ -34,6 +51,11 @@ export function HomePage() {
     [workshopId],
   )
 
+  const lowCons = useLiveQuery(
+    async () => (workshopId ? lowStockConsumables(workshopId) : []),
+    [workshopId],
+  )
+
   const reminders = useLiveQuery(
     async () =>
       workshopId
@@ -47,43 +69,94 @@ export function HomePage() {
     [workshopId],
   )
 
-  const statusLabel =
-    machine?.status === 'printing'
+  const usingLive = live
+  const liveOffline = usingLive && (!snap.connected || snap.status === 'offline')
+
+  const statusLabel = usingLive
+    ? liveOffline
+      ? t('bambuOffline')
+      : snap.status === 'printing'
+        ? t('homePrinting')
+        : snap.status === 'idle'
+          ? t('homeIdle')
+          : t('bambuOffline')
+    : machine?.status === 'printing'
       ? t('homePrinting')
       : machine?.status === 'maintenance'
         ? t('homeMaintenance')
         : t('homeIdle')
 
+  const chipWarn =
+    usingLive
+      ? snap.status === 'printing' && snap.connected
+      : machine?.status === 'printing'
+
+  const machineTitle = primaryPrinter?.name ?? 'A1 Combo'
+
   return (
     <div className="space-y-4">
       <HizalamaBanner />
       <section className="card-panel p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-leaf">
-          {t('homeMachine')}
-        </p>
-        <div className="mt-1 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-moss">A1 Combo</h2>
-          <span className={`chip ${machine?.status === 'printing' ? 'warn' : ''}`}>
-            {statusLabel}
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold uppercase tracking-wide text-leaf">
+            {t('homeMachine')}
+          </p>
+          <span className="text-[10px] font-semibold uppercase text-ink/45">
+            {usingLive ? t('bambuLive') : t('bambuManual')}
           </span>
         </div>
-        {activeJob ? (
-          <p className="mt-2 text-sm text-ink/80">
-            {t('homeNow')}{' '}
-            <Link
-              className="font-semibold text-leaf underline"
-              to={`/isler/${activeJob.id}`}
-            >
-              {activeJob.title}
-            </Link>
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-ink/60">{t('homeNoActive')}</p>
+        <div className="mt-1 flex items-center justify-between">
+          <h2 className="text-2xl font-bold text-moss">{machineTitle}</h2>
+          <span className={`chip ${chipWarn ? 'warn' : ''}`}>{statusLabel}</span>
+        </div>
+
+        {usingLive && snap.connected && snap.status === 'printing' && (
+          <div className="mt-2 space-y-1 text-sm text-ink/80">
+            {snap.printName && <p className="font-semibold">{snap.printName}</p>}
+            {snap.progressPct != null && (
+              <p>
+                {t('bambuProgress')}: {snap.progressPct.toFixed(0)}%
+              </p>
+            )}
+            {snap.remainingMinutes != null && (
+              <p>
+                {t('bambuRemaining')}: {snap.remainingMinutes} {t('bambuMinutes')}
+              </p>
+            )}
+          </div>
         )}
-        <p className="mt-1 text-xs text-ink/50">
-          {t('homeTotalPrint')} {(machine?.cumulativePrintHours ?? 0).toFixed(1)}{' '}
-          {t('homeHours')}
-        </p>
+
+        {usingLive && liveOffline && (
+          <p className="mt-2 text-sm text-clay">
+            {t('bambuOffline')}
+            {snap.lastSeenAt
+              ? ` · ${t('bambuStale')} ${format(parseISO(snap.lastSeenAt), 'HH:mm', { locale: dateLocale })}`
+              : ''}
+            {snap.lastError ? ` · ${snap.lastError}` : ''}
+          </p>
+        )}
+
+        {!usingLive &&
+          (activeJob ? (
+            <p className="mt-2 text-sm text-ink/80">
+              {t('homeNow')}{' '}
+              <Link
+                className="font-semibold text-leaf underline"
+                to={`/isler/${activeJob.id}`}
+              >
+                {activeJob.title}
+              </Link>
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-ink/60">{t('homeNoActive')}</p>
+          ))}
+
+        {!usingLive && (
+          <p className="mt-1 text-xs text-ink/50">
+            {t('homeTotalPrint')} {(machine?.cumulativePrintHours ?? 0).toFixed(1)}{' '}
+            {t('homeHours')}
+          </p>
+        )}
       </section>
 
       <div className="grid grid-cols-2 gap-3">
@@ -128,6 +201,22 @@ export function HomePage() {
             {(low ?? []).map((s) => (
               <li key={s.id}>
                 {s.material} {s.color} — {s.remainingGrams.toFixed(0)} {t('gramsShort')}
+              </li>
+            ))}
+          </ul>
+          <Link to="/stok" className="mt-2 inline-block text-sm font-semibold text-leaf">
+            {t('homeGoStock')}
+          </Link>
+        </section>
+      )}
+
+      {(lowCons ?? []).length > 0 && (
+        <section className="card-panel p-4">
+          <h3 className="font-semibold text-clay">{t('homeLowConsumables')}</h3>
+          <ul className="mt-2 space-y-1 text-sm">
+            {(lowCons ?? []).map((c) => (
+              <li key={c.id}>
+                {c.name} — {c.qty} pcs
               </li>
             ))}
           </ul>

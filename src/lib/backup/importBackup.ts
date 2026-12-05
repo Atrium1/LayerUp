@@ -3,6 +3,7 @@ import { getProfile } from '../workshop'
 import { mergeAppendById, mergeByIdLww, remapWorkshopId } from './merge'
 import { backupFileSchema, type BackupFile } from './types'
 import type {
+  Consumable,
   CostSettings,
   Customer,
   CustomerOrder,
@@ -13,6 +14,7 @@ import type {
   JobPlate,
   MaintenanceLog,
   MachineState,
+  Printer,
   ProductTemplate,
   StockMovement,
   Workplace,
@@ -43,7 +45,6 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
   const asId = <T extends { id: string }>(rows: Record<string, unknown>[]): T[] =>
     rows.filter((r) => typeof r.id === 'string') as unknown as T[]
 
-  // Load locals
   const [
     localWorkshops,
     localMembers,
@@ -61,6 +62,8 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
     localOrders,
     localReminders,
     localPhotos,
+    localConsumables,
+    localPrinters,
   ] = await Promise.all([
     db.workshops.toArray(),
     db.members.where('workshopId').equals(localWorkshopId).toArray(),
@@ -78,6 +81,8 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
     db.customerOrders.where('workshopId').equals(localWorkshopId).toArray(),
     db.reminders.where('workshopId').equals(localWorkshopId).toArray(),
     db.jobPhotos.where('workshopId').equals(localWorkshopId).toArray(),
+    db.consumables.where('workshopId').equals(localWorkshopId).toArray(),
+    db.printers.where('workshopId').equals(localWorkshopId).toArray(),
   ])
 
   const workshops = mergeByIdLww(
@@ -90,7 +95,6 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
       : (w as Workshop),
   )
 
-  // Ensure local workshop row exists
   if (!workshops.some((w) => w.id === localWorkshopId)) {
     const fromBackup = t.workshops[0]
     if (fromBackup) {
@@ -146,19 +150,31 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
   const stockMovements = mergeAppendById(
     localMoves,
     asId(t.stockMovements) as StockMovement[],
-    (row) => remapWorkshopId(row as unknown as Record<string, unknown>, localWorkshopId) as unknown as StockMovement,
+    (row) =>
+      remapWorkshopId(
+        row as unknown as Record<string, unknown>,
+        localWorkshopId,
+      ) as unknown as StockMovement,
   )
 
   const failures = mergeAppendById(
     localFailures,
     asId(t.failures) as FailureLog[],
-    (row) => remapWorkshopId(row as unknown as Record<string, unknown>, localWorkshopId) as unknown as FailureLog,
+    (row) =>
+      remapWorkshopId(
+        row as unknown as Record<string, unknown>,
+        localWorkshopId,
+      ) as unknown as FailureLog,
   )
 
   const maintenance = mergeAppendById(
     localMaint,
     asId(t.maintenance) as MaintenanceLog[],
-    (row) => remapWorkshopId(row as unknown as Record<string, unknown>, localWorkshopId) as unknown as MaintenanceLog,
+    (row) =>
+      remapWorkshopId(
+        row as unknown as Record<string, unknown>,
+        localWorkshopId,
+      ) as unknown as MaintenanceLog,
   )
 
   const machine = mergeByIdLww(
@@ -188,15 +204,33 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
   const jobPhotos = mergeAppendById(
     localPhotos,
     asId(t.jobPhotos) as JobPhoto[],
-    (row) => remapWorkshopId(row as unknown as Record<string, unknown>, localWorkshopId) as unknown as JobPhoto,
+    (row) =>
+      remapWorkshopId(
+        row as unknown as Record<string, unknown>,
+        localWorkshopId,
+      ) as unknown as JobPhoto,
   )
+
+  const consumables = mergeByIdLww(
+    localConsumables as unknown as (Consumable & Record<string, unknown>)[],
+    asId(t.consumables ?? []),
+    localWorkshopId,
+  ) as Consumable[]
+
+  const printers = mergeByIdLww(
+    localPrinters as unknown as (Printer & Record<string, unknown>)[],
+    asId(t.printers ?? []),
+    localWorkshopId,
+  ) as Printer[]
 
   const merged =
     workshops.length +
     members.length +
     spools.length +
     templates.length +
-    jobs.length
+    jobs.length +
+    consumables.length +
+    printers.length
 
   await db.transaction(
     'rw',
@@ -217,6 +251,8 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
       db.customerOrders,
       db.reminders,
       db.jobPhotos,
+      db.consumables,
+      db.printers,
     ],
     async () => {
       await db.workshops.bulkPut(workshops)
@@ -235,10 +271,11 @@ export async function importBackup(backup: BackupFile): Promise<{ merged: number
       await db.customerOrders.bulkPut(customerOrders)
       await db.reminders.bulkPut(reminders)
       if (jobPhotos.length) await db.jobPhotos.bulkPut(jobPhotos)
+      if (consumables.length) await db.consumables.bulkPut(consumables)
+      if (printers.length) await db.printers.bulkPut(printers)
     },
   )
 
-  // Keep local profile identity
   await db.profile.put(profile)
 
   return { merged }

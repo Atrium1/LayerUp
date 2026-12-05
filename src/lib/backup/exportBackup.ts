@@ -1,6 +1,7 @@
 import { format } from 'date-fns'
 import { db } from '../db/dexie'
 import { getProfile } from '../workshop'
+import { ensurePrimaryPrinter } from '../printers'
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
@@ -10,6 +11,7 @@ import {
 export async function buildBackup(includePhotos: boolean): Promise<BackupFile> {
   const profile = await getProfile()
   const workshopId = profile.workshopId
+  await ensurePrimaryPrinter(workshopId)
 
   const [
     workshops,
@@ -28,6 +30,8 @@ export async function buildBackup(includePhotos: boolean): Promise<BackupFile> {
     customerOrders,
     reminders,
     jobPhotos,
+    consumables,
+    printers,
   ] = await Promise.all([
     db.workshops.where('id').equals(workshopId).toArray(),
     db.members.where('workshopId').equals(workshopId).toArray(),
@@ -52,6 +56,8 @@ export async function buildBackup(includePhotos: boolean): Promise<BackupFile> {
     includePhotos
       ? db.jobPhotos.where('workshopId').equals(workshopId).toArray()
       : Promise.resolve([]),
+    db.consumables.where('workshopId').equals(workshopId).toArray(),
+    db.printers.where('workshopId').equals(workshopId).toArray(),
   ])
 
   return {
@@ -78,6 +84,8 @@ export async function buildBackup(includePhotos: boolean): Promise<BackupFile> {
       customerOrders: customerOrders as unknown as Record<string, unknown>[],
       reminders: reminders as unknown as Record<string, unknown>[],
       jobPhotos: jobPhotos as unknown as Record<string, unknown>[],
+      consumables: consumables as unknown as Record<string, unknown>[],
+      printers: printers as unknown as Record<string, unknown>[],
     },
   }
 }

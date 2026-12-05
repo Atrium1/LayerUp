@@ -6,10 +6,17 @@ import { useProfile, useLiveCost, useWorkshopMeta } from '../hooks/useWorkshop'
 import { nowIso } from '../lib/id'
 import {
   connectGoogleCalendar,
+  disconnectGoogleCalendar,
   flushCalendarOutbox,
+  getGoogleAccessToken,
   isGoogleCalendarEnabled,
-  setGoogleCalendarEnabled,
+  isGoogleClientConfigured,
 } from '../lib/calendarOutbox'
+import { loadBambuPrefs, saveBambuPrefs } from '../lib/bambu/prefs'
+import type { BambuLanPrefs } from '../lib/bambu/types'
+import { getBambuStatusClient, isBambuLiveNative } from '../lib/bambu/client'
+import { bambuPrefsComplete } from '../lib/bambu/prefs'
+import { ensureNotificationPermission } from '../lib/backup/scheduleEvening'
 import type { CostSettings, MinPriceMode } from '../types'
 import { joinWorkshopByCode } from '../lib/workshop'
 import { loadHizalamaPrefs, saveHizalamaPrefs } from '../lib/backup/prefs'
@@ -48,10 +55,20 @@ export function AyarlarPage() {
   const [inviteEmail, setInviteEmail] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [workshopMsg, setWorkshopMsg] = useState<string | null>(null)
+  const [bambu, setBambu] = useState<BambuLanPrefs>(() => loadBambuPrefs())
+  const [bambuMsg, setBambuMsg] = useState<string | null>(null)
+  const [bambuBusy, setBambuBusy] = useState(false)
+  const [notifMsg, setNotifMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (settings) setForm(settings)
   }, [settings])
+
+  function patchBambu(partial: Partial<BambuLanPrefs>) {
+    const next = { ...bambu, ...partial }
+    setBambu(next)
+    saveBambuPrefs(next)
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -298,6 +315,89 @@ export function AyarlarPage() {
         {workshopMsg && <p className="text-sm text-ink/70">{workshopMsg}</p>}
       </section>
 
+      <section className="card-panel space-y-3 p-4">
+        <div>
+          <h3 className="font-semibold text-moss">{t('bambuTitle')}</h3>
+          <p className="text-xs text-ink/60">{t('bambuHint')}</p>
+          {!isBambuLiveNative() && (
+            <p className="mt-1 text-xs text-clay">{t('bambuWebOnly')}</p>
+          )}
+        </div>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            checked={bambu.enabled}
+            onChange={(e) => patchBambu({ enabled: e.target.checked })}
+          />
+          {t('bambuEnabled')}
+        </label>
+        <div className="field !mb-0">
+          <label>{t('bambuHost')}</label>
+          <input
+            value={bambu.host}
+            onChange={(e) => patchBambu({ host: e.target.value })}
+            placeholder="192.168.1.50"
+          />
+        </div>
+        <div className="field !mb-0">
+          <label>{t('bambuAccessCode')}</label>
+          <input
+            value={bambu.accessCode}
+            onChange={(e) => patchBambu({ accessCode: e.target.value })}
+          />
+        </div>
+        <div className="field !mb-0">
+          <label>{t('bambuSerial')}</label>
+          <input
+            value={bambu.serial}
+            onChange={(e) => patchBambu({ serial: e.target.value })}
+          />
+        </div>
+        {bambuMsg && <p className="text-sm text-ink/70">{bambuMsg}</p>}
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={bambuBusy || !bambuPrefsComplete({ ...bambu, enabled: true })}
+          onClick={async () => {
+            setBambuBusy(true)
+            setBambuMsg(null)
+            const client = getBambuStatusClient()
+            try {
+              await client.connect({ ...bambu, enabled: true })
+              setBambuMsg(t('bambuOk'))
+              patchBambu({ lastError: null, lastSeenAt: new Date().toISOString() })
+            } catch (e) {
+              const msg = e instanceof Error ? e.message : String(e)
+              setBambuMsg(msg)
+              patchBambu({ lastError: msg })
+            } finally {
+              setBambuBusy(false)
+              void client.disconnect()
+            }
+          }}
+        >
+          {bambuBusy ? t('bambuTesting') : t('bambuTest')}
+        </button>
+      </section>
+
+      <section className="card-panel space-y-3 p-4">
+        <div>
+          <h3 className="font-semibold text-moss">{t('notifTitle')}</h3>
+          <p className="text-xs text-ink/60">{t('notifHint')}</p>
+        </div>
+        {notifMsg && <p className="text-sm">{notifMsg}</p>}
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={async () => {
+            const ok = await ensureNotificationPermission()
+            setNotifMsg(ok ? t('notifPermissionOk') : t('notifPermissionDenied'))
+          }}
+        >
+          {t('notifPermission')}
+        </button>
+      </section>
+
       <form className="card-panel space-y-2 p-4" onSubmit={save}>
         <h3 className="font-semibold">{t('settingsCostDefaults')}</h3>
         {(
@@ -363,18 +463,26 @@ export function AyarlarPage() {
         <>
           <section className="card-panel space-y-2 p-4 opacity-90">
             <h3 className="font-semibold">{t('settingsGcal')}</h3>
+            <p className="text-xs text-ink/60">{t('settingsGcalHint')}</p>
+            {!isGoogleClientConfigured() && (
+              <p className="text-xs text-clay">{t('settingsGcalMissingId')}</p>
+            )}
             <p className="text-xs text-ink/60">
-              Client ID:{' '}
-              {import.meta.env.VITE_GOOGLE_CLIENT_ID ? 'ok' : '—'} · {outbox ?? 0}
+              {t('settingsStatus')}{' '}
+              {isGoogleCalendarEnabled() && getGoogleAccessToken()
+                ? t('settingsGcalConnected')
+                : t('settingsGcalDisconnected')}{' '}
+              · outbox {outbox ?? 0}
             </p>
             {gcalMsg && <p className="chip">{gcalMsg}</p>}
             <button
               type="button"
               className="btn-secondary"
+              disabled={!isGoogleClientConfigured()}
               onClick={async () => {
                 try {
                   await connectGoogleCalendar()
-                  setGcalMsg(t('settingsConnect'))
+                  setGcalMsg(t('settingsGcalConnected'))
                 } catch (e) {
                   setGcalMsg(e instanceof Error ? e.message : String(e))
                 }
@@ -386,8 +494,8 @@ export function AyarlarPage() {
               type="button"
               className="btn-secondary"
               onClick={() => {
-                setGoogleCalendarEnabled(false)
-                setGcalMsg(t('settingsClose'))
+                disconnectGoogleCalendar()
+                setGcalMsg(t('settingsGcalDisconnected'))
               }}
             >
               {t('settingsClose')}
@@ -399,10 +507,6 @@ export function AyarlarPage() {
             >
               {t('settingsFlushOutbox')}
             </button>
-            <p className="text-xs text-ink/50">
-              {t('settingsStatus')}{' '}
-              {isGoogleCalendarEnabled() ? t('settingsOn') : t('settingsOff')}
-            </p>
           </section>
         </>
       )}

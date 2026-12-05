@@ -307,6 +307,75 @@ export const en = {
   quoteDefaultName: 'Customer product',
   quoteFallbackName: 'Quote product',
   quoteTemplateSaved: 'Template saved',
+
+  // Bambu live status
+  bambuTitle: 'Bambu LAN status',
+  bambuHint:
+    'Read-only live status over Wi‑Fi. Same network as the printer required. APK only for real MQTT; browser shows a demo. Developer Mode is not required for status.',
+  bambuEnabled: 'Enable live status',
+  bambuHost: 'Printer IP',
+  bambuAccessCode: 'LAN access code',
+  bambuSerial: 'Device serial',
+  bambuTest: 'Test connection',
+  bambuTesting: 'Connecting…',
+  bambuOk: 'Connected / listening',
+  bambuWebOnly:
+    'Live MQTT needs the Android APK on the same Wi‑Fi. Browser uses a short demo.',
+  bambuOffline: 'Offline',
+  bambuStale: 'Last seen:',
+  bambuProgress: 'Progress',
+  bambuRemaining: 'Remaining',
+  bambuMinutes: 'min',
+  bambuLive: 'Live',
+  bambuManual: 'Manual',
+
+  // Notifications
+  notifTitle: 'Notifications',
+  notifHint: 'Plate-end and low-stock alerts on the APK (Android may delay Exact alarms).',
+  notifPermission: 'Request notification permission',
+  notifPermissionOk: 'Notifications allowed',
+  notifPermissionDenied: 'Notifications denied',
+  notifPlateEndTitle: 'Plate ending soon',
+  notifPlateEndBody: '{name} — about to finish',
+  notifLowStockTitle: 'Low stock',
+  notifLowStockBody: '{label} is low',
+
+  // Consumables
+  stockTabFilament: 'Filament',
+  stockTabConsumables: 'Supplies',
+  consumablesTitle: 'Packaging & spares',
+  consumablesEmpty: 'No supplies yet.',
+  consumablesAdd: 'Add item',
+  consumablesName: 'Name',
+  consumablesCategory: 'Category',
+  consumablesPackaging: 'Packaging',
+  consumablesSpare: 'Spare',
+  consumablesOther: 'Other',
+  consumablesQty: 'Qty',
+  consumablesLow: 'Low-stock at',
+  consumablesUnitCost: 'Unit cost ₺',
+  consumablesDefaultPack: 'Default packaging (−1 on delivered)',
+  consumablesArchive: 'Archive',
+  homeLowConsumables: 'Low supplies',
+
+  // Google Calendar polish
+  settingsGcalHint:
+    'Optional. Evening JSON sync is the primary path for two phones. Token stays on this device.',
+  settingsGcalMissingId: 'VITE_GOOGLE_CLIENT_ID not set — Calendar disabled.',
+  settingsGcalConnected: 'Connected',
+  settingsGcalDisconnected: 'Not connected',
+  settingsGcalReconnect: 'Reconnect required',
+
+  // Printers
+  printersTitle: 'Printers',
+  printersHint: 'Assign jobs to a printer. Schedule queues per machine.',
+  printersAdd: 'Add printer',
+  printersName: 'Name',
+  printersModel: 'Model',
+  printersPrimary: 'Primary',
+  printersMakePrimary: 'Make primary',
+  printersEmpty: 'No printers.',
+  jobPrinter: 'Printer',
 } as const
 
 export type MessageKey = keyof typeof en

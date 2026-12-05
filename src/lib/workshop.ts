@@ -2,6 +2,7 @@ import { db } from './db/dexie'
 import { defaultCostSettings, inviteCode } from './defaults'
 import { id, nowIso } from './id'
 import type { LocalProfile, MachineState, Workshop } from '../types'
+import { ensurePrimaryPrinter } from './printers'
 
 export async function ensureLocalWorkshop(
   displayName = 'Operatör',
@@ -110,6 +111,7 @@ export async function ensureLocalWorkshop(
 export async function getProfile(): Promise<LocalProfile> {
   const profile = await ensureLocalWorkshop()
   await ensureSeedSpools(profile.workshopId)
+  await ensurePrimaryPrinter(profile.workshopId)
   return profile
 }
 
@@ -164,12 +166,22 @@ export async function getCostSettings(workshopId: string) {
   return row
 }
 
-export async function getMachine(workshopId: string) {
+export async function getMachine(workshopId: string, printerId?: string | null) {
+  if (printerId) {
+    const byPrinter = await db.machine
+      .where('workshopId')
+      .equals(workshopId)
+      .filter((row) => row.printerId === printerId)
+      .first()
+    if (byPrinter) return byPrinter
+  }
+
   let m = await db.machine.where('workshopId').equals(workshopId).first()
   if (!m) {
     m = {
       id: id(),
       workshopId,
+      printerId: printerId ?? 'a1',
       status: 'idle',
       activeJobId: null,
       cumulativePrintHours: 0,
@@ -177,6 +189,9 @@ export async function getMachine(workshopId: string) {
       updatedAt: nowIso(),
     }
     await db.machine.add(m)
+  } else if (printerId && !m.printerId) {
+    await db.machine.update(m.id, { printerId, updatedAt: nowIso() })
+    m = { ...m, printerId }
   }
   return m
 }

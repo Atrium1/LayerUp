@@ -4,6 +4,9 @@ import { id, nowIso } from './id'
 
 const GCAL_TOKEN_KEY = 'layerup_gcal_token'
 const GCAL_ENABLED_KEY = 'layerup_gcal_enabled'
+const MAX_ATTEMPTS = 8
+
+let flushing: Promise<void> | null = null
 
 export function isGoogleCalendarEnabled(): boolean {
   return localStorage.getItem(GCAL_ENABLED_KEY) === '1'
@@ -20,6 +23,15 @@ export function getGoogleAccessToken(): string | null {
 export function setGoogleAccessToken(token: string | null) {
   if (token) localStorage.setItem(GCAL_TOKEN_KEY, token)
   else localStorage.removeItem(GCAL_TOKEN_KEY)
+}
+
+export function disconnectGoogleCalendar() {
+  setGoogleCalendarEnabled(false)
+  setGoogleAccessToken(null)
+}
+
+export function isGoogleClientConfigured(): boolean {
+  return !!(import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)
 }
 
 export async function enqueueCalendarSync(
@@ -40,10 +52,6 @@ export async function enqueueCalendarSync(
   void flushCalendarOutbox()
 }
 
-/**
- * Google Identity Services token client flow.
- * Requires VITE_GOOGLE_CLIENT_ID. Safe no-op when unset/disabled.
- */
 export async function connectGoogleCalendar(): Promise<boolean> {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
   if (!clientId) {
@@ -88,18 +96,29 @@ function loadGisScript(): Promise<void> {
 }
 
 export async function flushCalendarOutbox() {
+  if (flushing) return flushing
+  flushing = doFlush().finally(() => {
+    flushing = null
+  })
+  return flushing
+}
+
+async function doFlush() {
   if (!isGoogleCalendarEnabled()) return
   const token = getGoogleAccessToken()
   if (!token) return
 
   const items = await db.calendarOutbox.orderBy('createdAt').toArray()
   for (const item of items) {
+    if (item.attempts >= MAX_ATTEMPTS) continue
     try {
       if (item.op === 'create' || item.op === 'update') {
         const job = await db.jobs.get(item.jobId)
         const eventId = await upsertCalendarEvent(token, {
-          eventId: job?.calendarEventId,
-          summary: String(item.payload.title ?? job?.title ?? 'LayerUp iş'),
+          eventId:
+            (item.payload.calendarEventId as string | undefined) ??
+            job?.calendarEventId,
+          summary: String(item.payload.title ?? job?.title ?? 'LayerUp'),
           start: String(item.payload.start ?? job?.scheduledStart ?? nowIso()),
           end: String(item.payload.end ?? job?.scheduledEnd ?? nowIso()),
           description: `LayerUp job ${item.jobId}`,
@@ -108,19 +127,30 @@ export async function flushCalendarOutbox() {
           await db.jobs.update(job.id, { calendarEventId: eventId })
         }
       } else if (item.op === 'delete') {
-        const job = await db.jobs.get(item.jobId)
-        if (job?.calendarEventId) {
-          await deleteCalendarEvent(token, job.calendarEventId)
+        const eventId =
+          (item.payload.calendarEventId as string | undefined) ??
+          (await db.jobs.get(item.jobId))?.calendarEventId
+        if (eventId) {
+          await deleteCalendarEvent(token, eventId)
         }
       }
       await db.calendarOutbox.delete(item.id)
     } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      if (msg.includes('401')) {
+        disconnectGoogleCalendar()
+      }
       await db.calendarOutbox.update(item.id, {
         attempts: item.attempts + 1,
-        lastError: e instanceof Error ? e.message : String(e),
+        lastError: msg,
       })
     }
   }
+}
+
+export async function latestOutboxError(): Promise<string | null> {
+  const items = await db.calendarOutbox.orderBy('createdAt').reverse().toArray()
+  return items.find((i) => i.lastError)?.lastError ?? null
 }
 
 async function upsertCalendarEvent(
@@ -152,6 +182,7 @@ async function upsertCalendarEvent(
         body: JSON.stringify(body),
       },
     )
+    if (res.status === 401) throw new Error('401')
     if (!res.ok) throw new Error(`Calendar update ${res.status}`)
     const data = (await res.json()) as { id: string }
     return data.id
@@ -168,6 +199,7 @@ async function upsertCalendarEvent(
       body: JSON.stringify(body),
     },
   )
+  if (res.status === 401) throw new Error('401')
   if (!res.ok) throw new Error(`Calendar create ${res.status}`)
   const data = (await res.json()) as { id: string }
   return data.id
@@ -181,5 +213,6 @@ async function deleteCalendarEvent(token: string, eventId: string) {
       headers: { Authorization: `Bearer ${token}` },
     },
   )
+  if (res.status === 401) throw new Error('401')
   if (!res.ok && res.status !== 404) throw new Error(`Calendar delete ${res.status}`)
 }

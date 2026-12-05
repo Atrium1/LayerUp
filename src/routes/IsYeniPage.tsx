@@ -7,6 +7,7 @@ import { useProfile } from '../hooks/useWorkshop'
 import { createJobFromTemplate } from '../lib/jobs'
 import { id, nowIso } from '../lib/id'
 import { useI18n } from '../i18n/I18nProvider'
+import { listPrinters } from '../lib/printers'
 
 export function IsYeniPage() {
   const { t } = useI18n()
@@ -25,14 +26,27 @@ export function IsYeniPage() {
     [profile?.workshopId],
   )
 
+  const printers = useLiveQuery(
+    async () => (profile ? listPrinters(profile.workshopId) : []),
+    [profile?.workshopId],
+  )
+
   const [templateId, setTemplateId] = useState(params.get('template') ?? '')
   const [customerName, setCustomerName] = useState('')
   const [phone, setPhone] = useState('')
   const [delivery, setDelivery] = useState<'pickup' | 'cargo'>('pickup')
   const [address, setAddress] = useState('')
   const [rush, setRush] = useState(params.get('rush') === '1')
+  const [printerId, setPrinterId] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!printerId && (printers ?? []).length) {
+      const primary = printers!.find((p) => p.isPrimary) ?? printers![0]
+      setPrinterId(primary.id)
+    }
+  }, [printers, printerId])
 
   useEffect(() => {
     const tpl = params.get('template')
@@ -69,6 +83,7 @@ export function IsYeniPage() {
         rushApplied: rush,
         delivery,
         address,
+        printerId: printerId || undefined,
       })
       navigate(`/isler/${job.id}`)
     } catch (err) {
@@ -98,6 +113,20 @@ export function IsYeniPage() {
           ))}
         </select>
       </div>
+
+      {(printers ?? []).length > 0 && (
+        <div className="field">
+          <label>{t('jobPrinter')}</label>
+          <select value={printerId} onChange={(e) => setPrinterId(e.target.value)}>
+            {(printers ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {p.isPrimary ? ` (${t('printersPrimary')})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       <div className="field">
         <label>{t('jobCustomer')}</label>
