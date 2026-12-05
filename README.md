@@ -4,47 +4,47 @@
 
 # LayerUp
 
-### 3D baskı işin için cepteki operasyon arkadaşı
+### Your pocket ops companion for a 3D print shop
 
 [![Android APK](https://img.shields.io/badge/Android-APK-0f3d2e?style=for-the-badge&logo=android&logoColor=c8e6d8)](docs/ANDROID_SIDELOAD.md)
-[![Offline First](https://img.shields.io/badge/Offline-First-1f6b4f?style=for-the-badge&logo=offline&logoColor=white)](#)
-[![No Play Store](https://img.shields.io/badge/Play%20Store-Gerekmez-c45c26?style=for-the-badge&logo=googleplay&logoColor=white)](docs/ANDROID_SIDELOAD.md)
-[![TR UI](https://img.shields.io/badge/UI-Türkçe-c8e6d8?style=for-the-badge&labelColor=0f3d2e&color=1f6b4f)](#)
+[![Offline First](https://img.shields.io/badge/Offline-First-1f6b4f?style=for-the-badge)](#)
+[![No Play Store](https://img.shields.io/badge/Play%20Store-Not%20required-c45c26?style=for-the-badge&logo=googleplay&logoColor=white)](docs/ANDROID_SIDELOAD.md)
+[![UI](https://img.shields.io/badge/UI-Turkish-c8e6d8?style=for-the-badge&labelColor=0f3d2e&color=1f6b4f)](#)
 
 <p>
-  <a href="#-hızlı-başlangıç"><img src="https://img.shields.io/badge/▶_Başla-0f3d2e?style=for-the-badge" alt="Başla" /></a>
+  <a href="#-quick-start"><img src="https://img.shields.io/badge/▶_Get_started-0f3d2e?style=for-the-badge" alt="Get started" /></a>
   &nbsp;
-  <a href="docs/ANDROID_SIDELOAD.md"><img src="https://img.shields.io/badge/📱_APK_Kurulum-1f6b4f?style=for-the-badge" alt="APK" /></a>
+  <a href="docs/ANDROID_SIDELOAD.md"><img src="https://img.shields.io/badge/📱_APK_install-1f6b4f?style=for-the-badge" alt="APK" /></a>
   &nbsp;
-  <a href="#-özellikler"><img src="https://img.shields.io/badge/✨_Özellikler-c45c26?style=for-the-badge" alt="Özellikler" /></a>
+  <a href="#-features"><img src="https://img.shields.io/badge/✨_Features-c45c26?style=for-the-badge" alt="Features" /></a>
 </p>
 
-**Bambu Lab A1 Combo (+ AMS)** · teklif · plate planı · filament stok · akşam hizalama
+**Bambu Lab A1 Combo (+ AMS)** · quotes · plate schedule · filament stock · evening sync
 
 <img src="public/favicon.svg" width="48" alt="" />
 
-> Slicer’daki plate / renk / gram / süreyi gir.  
-> Filament fiyatı **stoktan** gelir. Teklif, plan ve stok aynı dilde konuşur.
+> Enter plate time, colors, and grams from your slicer.  
+> Filament cost comes from **stock**. Quotes, schedule, and inventory speak the same language.
 
 </div>
 
 ---
 
-## 🧭 Ne işe yarar?
+## 🧭 What is it?
 
 <table>
 <tr>
 <td width="50%">
 
-### Sorun
-Her müşteri için filament fiyatı araştırmak, plate saatlerini not defterinde toplamak ve “bu hafta ne basacağım?” sorusu…
+### The pain
+Looking up filament prices for every customer, juggling plate hours in a notebook, and asking “what do I print this week?”
 
 </td>
 <td width="50%">
 
 ### LayerUp
-**şablon / slicer → teklif → iş → gün gün plan → stok**  
-tek telefonda, offline, APK ikonuyla.
+**template / slicer → quote → job → day-by-day plan → stock**  
+on one phone, offline, launched from an APK icon.
 
 </td>
 </tr>
@@ -52,85 +52,85 @@ tek telefonda, offline, APK ikonuyla.
 
 | | |
 |:---:|:---|
-| ![](https://img.shields.io/badge/1-Teklif-0f3d2e?style=flat-square) | Stok fiyatı + AMS + ekspres + WhatsApp/PDF |
-| ![](https://img.shields.io/badge/2-İş_&_Plan-1f6b4f?style=flat-square) | Plate kuyruğu, checklist, makine durumu |
-| ![](https://img.shields.io/badge/3-Filament-c45c26?style=flat-square) | Marka · renk · gram · ₺/kg · düşük stok |
-| ![](https://img.shields.io/badge/4-Hizalama-7fb89a?style=flat-square&labelColor=0f3d2e) | Akşam JSON yedek → arkadaşın telefonuna |
+| ![](https://img.shields.io/badge/1-Quote-0f3d2e?style=flat-square) | Stock pricing + AMS + rush + WhatsApp/PDF |
+| ![](https://img.shields.io/badge/2-Jobs_&_Plan-1f6b4f?style=flat-square) | Plate queue, checklist, machine status |
+| ![](https://img.shields.io/badge/3-Filament-c45c26?style=flat-square) | Brand · color · grams · ₺/kg · low-stock alerts |
+| ![](https://img.shields.io/badge/4-Evening_sync-7fb89a?style=flat-square&labelColor=0f3d2e) | Nightly JSON backup → friend’s phone |
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
 <table>
 <thead>
 <tr>
-<th align="left">Modül</th>
-<th align="left">Ne var?</th>
-<th align="center">Durum</th>
+<th align="left">Module</th>
+<th align="left">What’s inside</th>
+<th align="center">Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><img src="https://img.shields.io/badge/Teklif-0f3d2e?style=for-the-badge" alt="Teklif" /></td>
-<td>Çok plate, AMS renk satırları, stoktan ₺/kg, kâr / ekspres / min fiyat, WhatsApp + PDF</td>
-<td><img src="https://img.shields.io/badge/✓_Hazır-1f6b4f?style=flat-square" alt="Hazır" /></td>
+<td><img src="https://img.shields.io/badge/Quote-0f3d2e?style=for-the-badge" alt="Quote" /></td>
+<td>Multi-plate jobs, AMS color lines, stock ₺/kg, margin / rush / min price, WhatsApp + PDF</td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
 <td><img src="https://img.shields.io/badge/Filament-1f6b4f?style=for-the-badge" alt="Filament" /></td>
-<td>Marka (Bambu, eSun…), malzeme, renk, kalan gram, baskıda rezerv</td>
-<td><img src="https://img.shields.io/badge/✓_Hazır-1f6b4f?style=flat-square" alt="Hazır" /></td>
+<td>Brand (Bambu, eSun…), material, color, remaining grams, reserve on print start</td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
-<td><img src="https://img.shields.io/badge/İşler_&_Plan-c45c26?style=for-the-badge" alt="İşler" /></td>
-<td>Kuyruk, checklist, gün gün plate, foto, ödeme, tekrar sipariş</td>
-<td><img src="https://img.shields.io/badge/✓_Hazır-1f6b4f?style=flat-square" alt="Hazır" /></td>
+<td><img src="https://img.shields.io/badge/Jobs_&_Plan-c45c26?style=for-the-badge" alt="Jobs" /></td>
+<td>Queue, checklist, day-by-day plates, photos, payment, reorder</td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
-<td><img src="https://img.shields.io/badge/Akşam_Hizalama-7fb89a?style=for-the-badge&labelColor=0f3d2e" alt="Hizalama" /></td>
-<td>JSON yedek, LWW birleştirme, 21:00 hatırlatma, Paylaş sayfası</td>
-<td><img src="https://img.shields.io/badge/✓_Hazır-1f6b4f?style=flat-square" alt="Hazır" /></td>
+<td><img src="https://img.shields.io/badge/Evening_sync-7fb89a?style=for-the-badge&labelColor=0f3d2e" alt="Sync" /></td>
+<td>Versioned JSON backup, LWW merge, 21:00 reminder, system share sheet</td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
-<td><img src="https://img.shields.io/badge/Atölye-0f3d2e?style=for-the-badge" alt="Atölye" /></td>
-<td>Şablonlar, kâr özeti, bakım, iş yerleri, müşteri kataloğu <code>/m</code></td>
-<td><img src="https://img.shields.io/badge/✓_Hazır-1f6b4f?style=flat-square" alt="Hazır" /></td>
+<td><img src="https://img.shields.io/badge/Workshop-0f3d2e?style=for-the-badge" alt="Workshop" /></td>
+<td>Product templates, profit summary, maintenance, suppliers, customer catalog <code>/m</code></td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
-<td><img src="https://img.shields.io/badge/Bulut-6b7280?style=for-the-badge" alt="Bulut" /></td>
-<td>Google Takvim / Supabase — isteğe bağlı, zorunlu değil</td>
-<td><img src="https://img.shields.io/badge/Opsiyonel-c8e6d8?style=flat-square&labelColor=6b7280&color=0f3d2e" alt="Opsiyonel" /></td>
+<td><img src="https://img.shields.io/badge/Cloud-6b7280?style=for-the-badge" alt="Cloud" /></td>
+<td>Google Calendar / Supabase — optional, not required</td>
+<td><img src="https://img.shields.io/badge/Optional-c8e6d8?style=flat-square&labelColor=6b7280&color=0f3d2e" alt="Optional" /></td>
 </tr>
 </tbody>
 </table>
 
 ---
 
-## 🚀 Hızlı başlangıç
+## 🚀 Quick start
 
 <div align="center">
 
-### APK (önerilen)
+### APK (recommended)
 
-[![Sideload Docs](https://img.shields.io/badge/Kurulum_Rehberi-docs%2FANDROID__SIDELOAD.md-0f3d2e?style=for-the-badge&logo=android&logoColor=c8e6d8)](docs/ANDROID_SIDELOAD.md)
+[![Sideload Docs](https://img.shields.io/badge/Install_guide-docs%2FANDROID__SIDELOAD.md-0f3d2e?style=for-the-badge&logo=android&logoColor=c8e6d8)](docs/ANDROID_SIDELOAD.md)
 
 </div>
 
 ```bash
 npm install
 npm run apk:sync      # web build + Capacitor
-npm run apk:debug     # debug APK (Android SDK gerekir)
-# veya:  npm run apk:open  → Android Studio
+npm run apk:debug     # debug APK (Android SDK required)
+# or:  npm run apk:open  → Android Studio
 ```
 
-| Çıktı | Yol |
+| Output | Path |
 |:---|:---|
 | ![](https://img.shields.io/badge/APK-debug-1f6b4f?style=flat-square) | `android/app/build/outputs/apk/debug/app-debug.apk` |
 
-Telefona at → “bilinmeyen kaynak” izni → kur → **LayerUp** ikonu.
+Transfer to the phone → allow install from unknown sources → install → tap **LayerUp**.
 
 <div align="center">
 
-### Tarayıcıda geliştirme
+### Browser development
 
 </div>
 
@@ -138,49 +138,49 @@ Telefona at → “bilinmeyen kaynak” izni → kur → **LayerUp** ikonu.
 npm run dev
 ```
 
-| Not | |
+| Note | |
 |:---|:---|
-| ![](https://img.shields.io/badge/PWA-çalışır-c8e6d8?style=flat-square&labelColor=0f3d2e) | Asıl hedef APK |
-| ![](https://img.shields.io/badge/Veri-ayrı-c45c26?style=flat-square) | Chrome ↔ APK otomatik taşınmaz — bir kez dışa/içe aktar |
+| ![](https://img.shields.io/badge/PWA-works-c8e6d8?style=flat-square&labelColor=0f3d2e) | Primary target is the APK |
+| ![](https://img.shields.io/badge/Data-separate-c45c26?style=flat-square) | Chrome ↔ APK storage is not shared — export/import once |
 
 ---
 
-## 🌙 Akşam hizalama (2 telefon)
+## 🌙 Evening sync (2 phones)
 
 ```text
-  ┌─────────┐   21:00 / Paylaş    ┌─────────┐
-  │ Telefon │ ─────────────────▶  │ Arkadaş │
-  │    A    │   .json yedek       │    B    │
+  ┌─────────┐   21:00 / Share     ┌─────────┐
+  │ Phone   │ ─────────────────▶  │ Friend  │
+  │    A    │   .json backup      │    B    │
   └─────────┘                     └─────────┘
        │                               │
-   offline gün                     İçe aktar
+   offline day                      Import
 ```
 
-| Adım | Aksiyon | Rozet |
+| Step | Action | Badge |
 |:---:|:---|:---|
-| 1 | Gün boyu offline iş | ![](https://img.shields.io/badge/Offline-0f3d2e?style=flat-square) |
-| 2 | Ayarlar → Dışa aktar / Paylaş | ![](https://img.shields.io/badge/Export-1f6b4f?style=flat-square) |
+| 1 | Work offline all day | ![](https://img.shields.io/badge/Offline-0f3d2e?style=flat-square) |
+| 2 | Settings → Export / Share | ![](https://img.shields.io/badge/Export-1f6b4f?style=flat-square) |
 | 3 | WhatsApp / Drive / Bluetooth | ![](https://img.shields.io/badge/Share-c45c26?style=flat-square) |
-| 4 | Diğer telefonda İçe aktar | ![](https://img.shields.io/badge/Merge_LWW-7fb89a?style=flat-square&labelColor=0f3d2e) |
+| 4 | Import on the other phone | ![](https://img.shields.io/badge/Merge_LWW-7fb89a?style=flat-square&labelColor=0f3d2e) |
 
-Dosya: `layerup-backup-YYYY-MM-DD.json` · fotoğraflar varsayılan **kapalı**
+File: `layerup-backup-YYYY-MM-DD.json` · photos excluded by default
 
 ---
 
 ## 🛠 Scripts
 
-| Komut | Ne yapar | |
+| Command | What it does | |
 |:---|:---|:---:|
-| `npm run dev` | Vite geliştirme | ![](https://img.shields.io/badge/dev-c8e6d8?style=flat-square&labelColor=0f3d2e) |
+| `npm run dev` | Vite development server | ![](https://img.shields.io/badge/dev-c8e6d8?style=flat-square&labelColor=0f3d2e) |
 | `npm run build` | Web / PWA build | ![](https://img.shields.io/badge/build-1f6b4f?style=flat-square) |
-| `npm test` | Maliyet · plan · merge testleri | ![](https://img.shields.io/badge/test-0f3d2e?style=flat-square) |
+| `npm test` | Costing · schedule · merge tests | ![](https://img.shields.io/badge/test-0f3d2e?style=flat-square) |
 | `npm run apk:sync` | Build + `cap sync android` | ![](https://img.shields.io/badge/apk-c45c26?style=flat-square) |
-| `npm run apk:open` | Android Studio | ![](https://img.shields.io/badge/studio-1f6b4f?style=flat-square) |
-| `npm run apk:debug` | Debug APK derle | ![](https://img.shields.io/badge/debug-0f3d2e?style=flat-square) |
+| `npm run apk:open` | Open Android Studio | ![](https://img.shields.io/badge/studio-1f6b4f?style=flat-square) |
+| `npm run apk:debug` | Assemble debug APK | ![](https://img.shields.io/badge/debug-0f3d2e?style=flat-square) |
 
 ---
 
-## 🧩 Teknik yığın
+## 🧩 Tech stack
 
 <p>
   <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
@@ -195,13 +195,13 @@ Dosya: `layerup-backup-YYYY-MM-DD.json` · fotoğraflar varsayılan **kapalı**
 
 ---
 
-## 🔒 Gizlilik
+## 🔒 Privacy
 
 | | |
 |:---|:---|
-| ![](https://img.shields.io/badge/Veri-Telefonda-1f6b4f?style=for-the-badge) | Local-first Dexie |
-| ![](https://img.shields.io/badge/Bulut-Zorunlu_değil-0f3d2e?style=for-the-badge) | Akşam dosyası sadece sen paylaşınca |
-| ![](https://img.shields.io/badge/Erişim-Yok-c45c26?style=for-the-badge) | Cihaza uzaktan erişim yok |
+| ![](https://img.shields.io/badge/Data-On_device-1f6b4f?style=for-the-badge) | Local-first Dexie |
+| ![](https://img.shields.io/badge/Cloud-Not_required-0f3d2e?style=for-the-badge) | Evening file only when you share it |
+| ![](https://img.shields.io/badge/Access-None-c45c26?style=for-the-badge) | No remote access to your phone |
 
 ---
 
@@ -209,9 +209,9 @@ Dosya: `layerup-backup-YYYY-MM-DD.json` · fotoğraflar varsayılan **kapalı**
 
 <img src="public/icons/icon-192.png" width="64" alt="LayerUp" />
 
-### LayerUp — her katmanda biraz daha düzen
+### LayerUp — a little more order, every layer
 
 [![Docs](https://img.shields.io/badge/Android_Sideload-Docs-0f3d2e?style=for-the-badge&logo=android&logoColor=c8e6d8)](docs/ANDROID_SIDELOAD.md)
-[![License](https://img.shields.io/badge/Atölye-Kullanımı-1f6b4f?style=for-the-badge)](#)
+[![License](https://img.shields.io/badge/Workshop-Use-1f6b4f?style=for-the-badge)](#)
 
 </div>
