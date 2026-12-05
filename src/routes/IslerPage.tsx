@@ -1,0 +1,82 @@
+import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { db } from '../lib/db/dexie'
+import { useProfile } from '../hooks/useWorkshop'
+import { formatTry } from '../lib/costing'
+import type { JobStatus } from '../types'
+
+const filters: Array<JobStatus | 'all'> = [
+  'all',
+  'queued',
+  'printing',
+  'done',
+  'failed',
+  'delivered',
+]
+
+const labels: Record<string, string> = {
+  all: 'Hepsi',
+  queued: 'Sırada',
+  printing: 'Basılıyor',
+  done: 'Bitti',
+  failed: 'Hata',
+  delivered: 'Teslim',
+}
+
+export function IslerPage() {
+  const { profile } = useProfile()
+  const [filter, setFilter] = useState<JobStatus | 'all'>('all')
+  const jobs = useLiveQuery(
+    async () => {
+      if (!profile) return []
+      const all = await db.jobs.where('workshopId').equals(profile.workshopId).reverse().sortBy('updatedAt')
+      return filter === 'all' ? all : all.filter((j) => j.status === filter)
+    },
+    [profile?.workshopId, filter],
+  )
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold text-moss">İşler</h2>
+        <Link to="/isler/yeni" className="btn-primary !w-auto px-4 py-2 text-sm">
+          Yeni
+        </Link>
+      </div>
+
+      <div className="flex gap-1 overflow-x-auto pb-1">
+        {filters.map((f) => (
+          <button
+            key={f}
+            type="button"
+            className={`chip shrink-0 ${filter === f ? '' : '!bg-white !text-ink/60'}`}
+            onClick={() => setFilter(f)}
+          >
+            {labels[f]}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        {(jobs ?? []).length === 0 && (
+          <p className="card-panel p-4 text-sm text-ink/60">İş yok.</p>
+        )}
+        {(jobs ?? []).map((j) => (
+          <Link key={j.id} to={`/isler/${j.id}`} className="card-panel block p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="font-semibold">{j.title}</div>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <span className="chip">{labels[j.status]}</span>
+                  <span className="chip">{j.payment}</span>
+                </div>
+              </div>
+              <div className="text-sm font-bold text-moss">{formatTry(j.finalPrice)}</div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  )
+}

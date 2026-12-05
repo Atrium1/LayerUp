@@ -1,0 +1,54 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { HomePage } from './routes/HomePage'
+import { TeklifPage } from './routes/TeklifPage'
+import { UrunlerPage } from './routes/UrunlerPage'
+import { UrunDetailPage } from './routes/UrunDetailPage'
+import { IslerPage } from './routes/IslerPage'
+import { IsYeniPage } from './routes/IsYeniPage'
+import { IsDetailPage } from './routes/IsDetailPage'
+import { StokPage } from './routes/StokPage'
+import { PlanPage } from './routes/PlanPage'
+import { AyarlarPage } from './routes/AyarlarPage'
+import { DahaPage } from './routes/DahaPage'
+import { KarPage } from './routes/KarPage'
+import { IsyerleriPage } from './routes/IsyerleriPage'
+import { MusteriKatalogPage } from './routes/MusteriKatalogPage'
+import { SiparislerPage } from './routes/SiparislerPage'
+import { useEffect } from 'react'
+import { getProfile } from './lib/workshop'
+import { flushCalendarOutbox } from './lib/calendarOutbox'
+
+export default function App() {
+  useEffect(() => {
+    void getProfile()
+    const onOnline = () => void flushCalendarOutbox()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [])
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/m" element={<MusteriKatalogPage />} />
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="teklif" element={<TeklifPage />} />
+          <Route path="urunler" element={<UrunlerPage />} />
+          <Route path="urunler/:id" element={<UrunDetailPage />} />
+          <Route path="isler" element={<IslerPage />} />
+          <Route path="isler/yeni" element={<IsYeniPage />} />
+          <Route path="isler/:id" element={<IsDetailPage />} />
+          <Route path="stok" element={<StokPage />} />
+          <Route path="plan" element={<PlanPage />} />
+          <Route path="kar" element={<KarPage />} />
+          <Route path="isyerleri" element={<IsyerleriPage />} />
+          <Route path="siparisler" element={<SiparislerPage />} />
+          <Route path="ayarlar" element={<AyarlarPage />} />
+          <Route path="daha" element={<DahaPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
