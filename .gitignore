@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Android local SDK path (machine-specific)
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+android/captures/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

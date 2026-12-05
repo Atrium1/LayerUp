@@ -18,10 +18,19 @@ import { SiparislerPage } from './routes/SiparislerPage'
 import { useEffect } from 'react'
 import { getProfile } from './lib/workshop'
 import { flushCalendarOutbox } from './lib/calendarOutbox'
+import {
+  checkEveningDueOnLaunch,
+  registerHizalamaListeners,
+  scheduleEveningHizalama,
+} from './lib/backup/scheduleEvening'
+import { loadHizalamaPrefs } from './lib/backup/prefs'
 
 export default function App() {
   useEffect(() => {
     void getProfile()
+    void registerHizalamaListeners()
+    void scheduleEveningHizalama(loadHizalamaPrefs())
+    void checkEveningDueOnLaunch()
     const onOnline = () => void flushCalendarOutbox()
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)

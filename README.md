@@ -2,160 +2,88 @@
 
 **3D baskı işin için cepteki operasyon arkadaşı.**
 
-Bambu Lab A1 Combo (+ AMS) ile çalışan küçük atölyeler için tasarlandı. Teklif hesapla, plate’leri planla, filament stoğunu takip et, iş kuyruğunu yönet — hepsi Android’de ana ekrana eklenebilen bir PWA’da.
+Bambu Lab A1 Combo (+ AMS) ile çalışan küçük atölyeler için. Teklif, plate planı, filament stok, iş kuyruğu — **Android APK** olarak telefona yüklenir (Play Store gerekmez). İki kişi veriyi **akşam hizalama** JSON yedeğiyle birleştirir.
 
-> Slicer’da gördüğün plate / renk / gram / süreyi gir. Filament fiyatı stoktan gelir. Teklif, plan ve stok aynı dilde konuşur.
+> Slicer’da gördüğün plate / renk / gram / süreyi gir. Filament fiyatı stoktan gelir.
 
 ---
 
-## Neden LayerUp?
+## Dağıtım (önerilen)
 
-Her müşteri için filament fiyatı araştırmak, plate saatlerini not defterinde toplamak ve “bu hafta ne basacağım?” sorusuna cevap vermek yorucu. LayerUp bu döngüyü tek akışa indirger:
+1. Bilgisayarda APK üret → iki telefona yan yükle  
+2. Gün boyu **offline** çalış  
+3. Akşam **Ayarlar → Dışa aktar / Paylaş** (veya 21:00 hatırlatması)  
+4. Diğer telefon **İçe aktar**
 
-**şablon / slicer girişi → teklif → iş → gün gün plan → stok düşümü**
+Kurulum ayrıntıları: [`docs/ANDROID_SIDELOAD.md`](docs/ANDROID_SIDELOAD.md)
 
-Offline çalışır. İstersen bir arkadaşınla aynı atölyeyi paylaşır (opsiyonel sync). Google Takvim ve müşteri kataloğu hazır; açman yeterli.
+```bash
+npm install
+npm run apk:sync      # web build + Capacitor
+npm run apk:debug     # debug APK (Android SDK gerekir)
+# veya: npm run apk:open  → Android Studio
+```
+
+Çıktı: `android/app/build/outputs/apk/debug/app-debug.apk`
+
+### Geliştirme (tarayıcı)
+
+```bash
+npm run dev
+```
+
+PWA hâlâ çalışır; asıl hedef APK’dır. Chrome’daki veri APK’ya otomatik geçmez — bir kez dışa/içe aktar.
 
 ---
 
 ## Özellikler
 
 ### Teklif
-- Çok plate’li ürün (ör. 5 plate): her plate için süre, renk(ler), gram
-- AMS çok renk satırları
+- Çok plate’li ürün: süre, renk(ler), gram (slicer)
 - Filament ücreti **stoktan** (marka · malzeme · renk · ₺/kg)
-- Elektrik, makine payı, işçilik, paket, AMS/fire, kâr, ekspres çarpanı, minimum fiyat uyarısı
-- WhatsApp metni + PDF
-- Tek dokunuşla **işe çevir + planla** veya şablon kaydet
+- Elektrik, makine payı, işçilik, paket, AMS/fire, kâr, ekspres, min. fiyat
+- WhatsApp + PDF · işe çevir + planla
 
 ### Filament stok
-- Marka (Bambu Lab, eSun, …), malzeme, renk, kalan gram, ₺/kg
-- Düşük stok uyarısı
-- Baskı başlayınca rezerv; hata / tamamlamada maliyet gerçekliği
+- Marka, malzeme, renk, gram, ₺/kg · düşük stok uyarısı
 
 ### İşler & plan
-- Kuyruk: sırada / basılıyor / bitti / başarısız / teslim
-- Plate checklist (yatak, AMS, destek…)
-- Tek yazıcı için gün gün plate önerisi
-- Makine durumu: boş / basıyor / bakımda
-- Fotoğraf, ödeme (açık / kapora / ödendi), tekrar sipariş
+- Kuyruk, checklist, gün gün plate, makine durumu, foto, ödeme, tekrar sipariş
 
-### Atölye operasyonu
-- Ürün şablonları (düzenle / kopyala / arşiv)
-- Haftalık & aylık kârlılık özeti
-- Bakım saati hatırlatması
-- Tedarik iş yerleri (ziyaret sıklığı, ara / git)
-- Müşteri kataloğu (`/m`) + gelen sipariş onayı
+### Akşam hizalama
+- Versioned JSON yedek (`layerup-backup-YYYY-MM-DD.json`)
+- LWW birleştirme (`updatedAt`); fotoğraflar varsayılan kapalı
+- APK’da yerel bildirim + dosya yazımı; paylaşım için bir dokunuş
 
-### Opsiyonel bulut
-- Supabase ile 2 kişilik atölye sync (ücretsiz katmanda günlük kullanım için yeterli)
-- Google Takvim outbox (iş kaydı uygulamada asıl kaynak)
+### Diğer
+- Ürün şablonları, kâr özeti, bakım, iş yerleri, müşteri kataloğu (`/m`)
+- Google Takvim / Supabase: **isteğe bağlı**, gerekli değil
 
 ---
 
-## Hızlı başlangıç
-
-```bash
-npm install
-npm run dev
-```
-
-Tarayıcıda aç → Android Chrome’da **Ana ekrana ekle**.
-
-İlk açılışta örnek filament stoku (Bambu Lab PLA/PETG) hazır gelir; Ayarlar’dan elektrik, kâr, AMS fire, günlük baskı saati gibi varsayılanları kendi atölyene göre düzenle.
-
-### Scripts
+## Scripts
 
 | Komut | Ne yapar |
 |---|---|
-| `npm run dev` | Geliştirme sunucusu |
-| `npm run build` | Production build (PWA) |
-| `npm run preview` | Build önizleme |
-| `npm test` | Maliyet & planlama birim testleri |
-
-### Opsiyonel ortam değişkenleri
-
-```bash
-cp .env.example .env
-```
-
-| Değişken | Amaç |
-|---|---|
-| `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` | Atölye sync |
-| `VITE_GOOGLE_CLIENT_ID` | Google Takvim OAuth |
-
-Supabase şeması: [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql)
-
-**Env yoksa da uygulama tam çalışır** — veri cihazda (IndexedDB) kalır.
-
----
-
-## Uygulama haritası
-
-| Rota | Ekran |
-|---|---|
-| `/` | Ana — makine, bugün, uyarılar |
-| `/teklif` | Slicer / şablon teklifi |
-| `/filament` menü → `/stok` | Filament stok |
-| `/urunler` | Ürün şablonları |
-| `/isler` | İş kuyruğu |
-| `/plan` | Gün gün plate planı |
-| `/kar` | Kârlılık |
-| `/isyerleri` | Tedarik / ziyaret |
-| `/m` | Müşteri kataloğu |
-| `/siparisler` | Gelen siparişler |
-| `/ayarlar` | Maliyet, davet, Takvim, sync |
-
----
-
-## Maliyet modeli (özet)
-
-```text
-filament  = stok ₺/kg × (gram × (1+AMS) × (1+fire tamponu))
-elektrik  = baskı saati × A1 kW × ₺/kWh
-overhead  = baskı saati × saatlik amortisman/bakım
-işçilik   = dakika × saatlik ücret
-+ paketleme
-
-fiyat = (maliyet × (1+kâr) + sabit) × (1+ekspres?)
-        + minimum fiyat kuralı (uyar / engelle)
-```
-
-Plate süreleri toplanır; plate arası değişim süresi ayarlardan eklenir. Plan motoru tek A1 Combo’ya göre günlere dağıtır.
-
----
-
-## Gizlilik & maliyet
-
-- LayerUp telefonuna uzaktan erişmez; sadece uygulama verisini tutar.
-- Lokal kopya + (opsiyonel) senin Supabase projen.
-- Hedef: solo / 2 kişi kullanımda **ücretsiz katman** yeterli olsun.
+| `npm run dev` | Vite geliştirme |
+| `npm run build` | Web / PWA build |
+| `npm test` | Birim testleri (maliyet, plan, merge) |
+| `npm run apk:sync` | Build + `cap sync android` |
+| `npm run apk:open` | Android Studio |
+| `npm run apk:debug` | Debug APK |
 
 ---
 
 ## Teknik
 
-- Vite · React · TypeScript · Tailwind
-- PWA (`vite-plugin-pwa`)
-- Dexie (IndexedDB, local-first)
-- Supabase (opsiyonel Auth / DB / Realtime)
-- Vitest (costing & schedule)
+- Vite · React · TypeScript · Tailwind · Dexie (local-first)
+- Capacitor Android (`com.layerup.app`)
+- Filesystem + Share + LocalNotifications (akşam hizalama)
 
 ---
 
-## Yol haritası notu
+## Gizlilik
 
-| Faz | Durum |
-|---|---|
-| Operatör MVP (teklif, iş, plan, stok, kâr) | Kullanılabilir |
-| Google Takvim / sync | Entegre, env ile açılır |
-| İş yerleri & müşteri kataloğu | Kullanılabilir |
-| Bambu Cloud / 3MF otomatik okuma | Sonra |
-
----
-
-## Lisans & katkı
-
-Şu an kişisel / atölye kullanımı için. Issue ve PR’lar memnuniyetle karşılanır.
+Veri telefonda. Akşam dosyası yalnızca sen paylaşınca gider. LayerUp cihazına uzaktan erişmez.
 
 **LayerUp** — her katmanda biraz daha düzen.

@@ -8,9 +8,19 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "apk:sync": "npm run build && npx cap sync android",
+    "apk:open": "npx cap open android",
+    "apk:debug": "npm run apk:sync && cd android && .\\gradlew.bat assembleDebug"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "@supabase/supabase-js": "^2.120.0",
     "date-fns": "^4.4.0",
     "dexie": "^4.4.7",

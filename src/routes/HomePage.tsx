@@ -6,6 +6,7 @@ import { db } from '../lib/db/dexie'
 import { useMachine, useProfile } from '../hooks/useWorkshop'
 import { lowStockSpools } from '../lib/stock'
 import { markReminderRead } from '../lib/notifications'
+import { HizalamaBanner } from '../components/HizalamaBanner'
 
 export function HomePage() {
   const { profile } = useProfile()
@@ -52,6 +53,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-4">
+      <HizalamaBanner />
       <section className="card-panel p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-leaf">Makine</p>
         <div className="mt-1 flex items-center justify-between">
