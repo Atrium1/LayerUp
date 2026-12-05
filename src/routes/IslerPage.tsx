@@ -5,6 +5,7 @@ import { db } from '../lib/db/dexie'
 import { useProfile } from '../hooks/useWorkshop'
 import { formatTry } from '../lib/costing'
 import type { JobStatus } from '../types'
+import { useI18n } from '../i18n/I18nProvider'
 
 const filters: Array<JobStatus | 'all'> = [
   'all',
@@ -15,18 +16,18 @@ const filters: Array<JobStatus | 'all'> = [
   'delivered',
 ]
 
-const labels: Record<string, string> = {
-  all: 'Hepsi',
-  queued: 'Sırada',
-  printing: 'Basılıyor',
-  done: 'Bitti',
-  failed: 'Hata',
-  delivered: 'Teslim',
-}
-
 export function IslerPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const [filter, setFilter] = useState<JobStatus | 'all'>('all')
+  const labels: Record<string, string> = {
+    all: t('jobsFilterAll'),
+    queued: t('jobsQueued'),
+    printing: t('jobsPrinting'),
+    done: t('jobsDone'),
+    failed: t('jobsFailed'),
+    delivered: t('jobsDelivered'),
+  }
   const jobs = useLiveQuery(
     async () => {
       if (!profile) return []
@@ -39,9 +40,9 @@ export function IslerPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-moss">İşler</h2>
+        <h2 className="text-xl font-bold text-moss">{t('jobsTitle')}</h2>
         <Link to="/isler/yeni" className="btn-primary !w-auto px-4 py-2 text-sm">
-          Yeni
+          {t('new')}
         </Link>
       </div>
 
@@ -60,7 +61,7 @@ export function IslerPage() {
 
       <div className="space-y-2">
         {(jobs ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">İş yok.</p>
+          <p className="card-panel p-4 text-sm text-ink/60">{t('jobsEmpty')}</p>
         )}
         {(jobs ?? []).map((j) => (
           <Link key={j.id} to={`/isler/${j.id}`} className="card-panel block p-4">

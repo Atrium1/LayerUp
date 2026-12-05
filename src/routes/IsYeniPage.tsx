@@ -6,8 +6,10 @@ import { db } from '../lib/db/dexie'
 import { useProfile } from '../hooks/useWorkshop'
 import { createJobFromTemplate } from '../lib/jobs'
 import { id, nowIso } from '../lib/id'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function IsYeniPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -17,7 +19,7 @@ export function IsYeniPage() {
         ? db.templates
             .where('workshopId')
             .equals(profile.workshopId)
-            .filter((t) => !t.archivedAt)
+            .filter((tpl) => !tpl.archivedAt)
             .toArray()
         : [],
     [profile?.workshopId],
@@ -33,16 +35,16 @@ export function IsYeniPage() {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    const t = params.get('template')
-    if (t) setTemplateId(t)
+    const tpl = params.get('template')
+    if (tpl) setTemplateId(tpl)
   }, [params])
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (!profile) return
-    const template = templates?.find((t) => t.id === templateId)
+    const template = templates?.find((tpl) => tpl.id === templateId)
     if (!template) {
-      setError('Şablon seç')
+      setError(t('jobSelectTemplate'))
       return
     }
     setBusy(true)
@@ -78,56 +80,56 @@ export function IsYeniPage() {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit}>
-      <h2 className="text-xl font-bold text-moss">Yeni iş</h2>
+      <h2 className="text-xl font-bold text-moss">{t('jobNew')}</h2>
       {error && <p className="chip danger">{error}</p>}
 
       <div className="field">
-        <label>Ürün şablonu</label>
+        <label>{t('jobTemplate')}</label>
         <select
           value={templateId}
           onChange={(e) => setTemplateId(e.target.value)}
           required
         >
-          <option value="">Seç…</option>
-          {(templates ?? []).map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
+          <option value="">{t('quoteSelect')}</option>
+          {(templates ?? []).map((tpl) => (
+            <option key={tpl.id} value={tpl.id}>
+              {tpl.name}
             </option>
           ))}
         </select>
       </div>
 
       <div className="field">
-        <label>Müşteri adı</label>
+        <label>{t('jobCustomer')}</label>
         <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
       </div>
       <div className="field">
-        <label>Telefon</label>
+        <label>{t('jobPhone')}</label>
         <input value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
       <div className="field">
-        <label>Teslimat</label>
+        <label>{t('jobDelivery')}</label>
         <select
           value={delivery}
           onChange={(e) => setDelivery(e.target.value as 'pickup' | 'cargo')}
         >
-          <option value="pickup">Elden</option>
-          <option value="cargo">Kargo</option>
+          <option value="pickup">{t('jobPickup')}</option>
+          <option value="cargo">{t('jobCargo')}</option>
         </select>
       </div>
       {delivery === 'cargo' && (
         <div className="field">
-          <label>Adres</label>
+          <label>{t('jobAddress')}</label>
           <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} />
         </div>
       )}
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-        Ekspres
+        {t('jobExpress')}
       </label>
 
       <button type="submit" className="btn-primary" disabled={busy}>
-        {busy ? 'Oluşturuluyor…' : 'İşi oluştur + planla'}
+        {busy ? t('jobCreating') : t('jobCreate')}
       </button>
     </form>
   )

@@ -1,4 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { I18nProvider } from './i18n/I18nProvider'
+import { ThemeProvider } from './theme/ThemeProvider'
 import { Layout } from './components/Layout'
 import { HomePage } from './routes/HomePage'
 import { TeklifPage } from './routes/TeklifPage'
@@ -37,27 +39,31 @@ export default function App() {
   }, [])
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/m" element={<MusteriKatalogPage />} />
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="teklif" element={<TeklifPage />} />
-          <Route path="urunler" element={<UrunlerPage />} />
-          <Route path="urunler/:id" element={<UrunDetailPage />} />
-          <Route path="isler" element={<IslerPage />} />
-          <Route path="isler/yeni" element={<IsYeniPage />} />
-          <Route path="isler/:id" element={<IsDetailPage />} />
-          <Route path="stok" element={<StokPage />} />
-          <Route path="plan" element={<PlanPage />} />
-          <Route path="kar" element={<KarPage />} />
-          <Route path="isyerleri" element={<IsyerleriPage />} />
-          <Route path="siparisler" element={<SiparislerPage />} />
-          <Route path="ayarlar" element={<AyarlarPage />} />
-          <Route path="daha" element={<DahaPage />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <ThemeProvider>
+      <I18nProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/m" element={<MusteriKatalogPage />} />
+            <Route element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="teklif" element={<TeklifPage />} />
+              <Route path="urunler" element={<UrunlerPage />} />
+              <Route path="urunler/:id" element={<UrunDetailPage />} />
+              <Route path="isler" element={<IslerPage />} />
+              <Route path="isler/yeni" element={<IsYeniPage />} />
+              <Route path="isler/:id" element={<IsDetailPage />} />
+              <Route path="stok" element={<StokPage />} />
+              <Route path="plan" element={<PlanPage />} />
+              <Route path="kar" element={<KarPage />} />
+              <Route path="isyerleri" element={<IsyerleriPage />} />
+              <Route path="siparisler" element={<SiparislerPage />} />
+              <Route path="ayarlar" element={<AyarlarPage />} />
+              <Route path="daha" element={<DahaPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </I18nProvider>
+    </ThemeProvider>
   )
 }

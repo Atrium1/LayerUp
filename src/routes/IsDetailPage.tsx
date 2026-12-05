@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { tr } from 'date-fns/locale'
+import { enUS, tr as trLocale } from 'date-fns/locale'
 import { db } from '../lib/db/dexie'
 import { QuoteBreakdownView } from '../components/QuoteBreakdownView'
 import {
@@ -15,8 +15,11 @@ import {
 import { id, nowIso } from '../lib/id'
 import type { PaymentStatus } from '../types'
 import { pushReminder } from '../lib/notifications'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function IsDetailPage() {
+  const { t, locale } = useI18n()
+  const dateLocale = locale === 'tr' ? trLocale : enUS
   const { id: jobId } = useParams()
   const navigate = useNavigate()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -39,7 +42,7 @@ export function IsDetailPage() {
   )
 
   if (!job) {
-    return <p className="text-sm text-ink/60">İş yükleniyor…</p>
+    return <p className="text-sm text-ink/60">{t('loading')}</p>
   }
 
   async function onStart() {
@@ -73,19 +76,19 @@ export function IsDetailPage() {
           </p>
         </div>
         <Link to="/isler" className="text-sm text-leaf">
-          Liste
+          {t('list')}
         </Link>
       </div>
 
       {error && <p className="chip danger">{error}</p>}
       {job.quoteSnapshot.belowFloor && (
-        <p className="chip warn">Minimum fiyat uyarısı (kayıt sırasında)</p>
+        <p className="chip warn">{t('jobMinPriceWarn')}</p>
       )}
 
       <QuoteBreakdownView quote={job.quoteSnapshot} />
 
       <section className="card-panel space-y-2 p-4">
-        <h3 className="font-semibold">Ödeme</h3>
+        <h3 className="font-semibold">{t('jobPayment')}</h3>
         <select
           value={job.payment}
           onChange={(e) =>
@@ -95,9 +98,9 @@ export function IsDetailPage() {
             })
           }
         >
-          <option value="unpaid">Açık</option>
-          <option value="deposit">Kapora</option>
-          <option value="paid">Ödendi</option>
+          <option value="unpaid">{t('jobUnpaid')}</option>
+          <option value="deposit">{t('jobDeposit')}</option>
+          <option value="paid">{t('jobPaid')}</option>
         </select>
         <button
           type="button"
@@ -106,32 +109,33 @@ export function IsDetailPage() {
             void pushReminder({
               workshopId: job.workshopId,
               kind: 'message_customer',
-              title: 'Müşteriye haber ver',
+              title: t('jobNudgeCustomer'),
               body: job.title,
               dueAt: nowIso(),
               refId: job.id,
             })
           }
         >
-          “Müşteriye haber ver” hatırlat
+          {t('jobNudgeCustomer')}
         </button>
       </section>
 
       <section>
-        <h3 className="mb-2 font-semibold text-moss">Plate planı</h3>
+        <h3 className="mb-2 font-semibold text-moss">{t('jobPlatePlan')}</h3>
         <div className="space-y-2">
           {(plates ?? []).map((p) => (
             <div key={p.id} className="card-panel p-3">
               <div className="font-semibold">
-                {p.name} · {p.hours}s
+                {p.name} · {p.hours}
+                {t('hoursShort')}
               </div>
               <div className="text-xs text-ink/60">
                 {p.scheduledStart
-                  ? format(parseISO(p.scheduledStart), 'd MMM HH:mm', { locale: tr })
+                  ? format(parseISO(p.scheduledStart), 'd MMM HH:mm', { locale: dateLocale })
                   : '—'}{' '}
                 →{' '}
                 {p.scheduledEnd
-                  ? format(parseISO(p.scheduledEnd), 'HH:mm', { locale: tr })
+                  ? format(parseISO(p.scheduledEnd), 'HH:mm', { locale: dateLocale })
                   : '—'}
               </div>
               <ul className="mt-2 space-y-1">
@@ -158,7 +162,7 @@ export function IsDetailPage() {
       </section>
 
       <section className="space-y-2">
-        <h3 className="font-semibold text-moss">Fotoğraf</h3>
+        <h3 className="font-semibold text-moss">{t('jobPhotos')}</h3>
         <input
           ref={fileRef}
           type="file"
@@ -171,7 +175,7 @@ export function IsDetailPage() {
           }}
         />
         <button type="button" className="btn-secondary" onClick={() => fileRef.current?.click()}>
-          Foto ekle
+          {t('jobAddPhoto')}
         </button>
         <div className="grid grid-cols-3 gap-2">
           {(photos ?? []).map((ph) => (
@@ -188,24 +192,24 @@ export function IsDetailPage() {
       <div className="grid grid-cols-2 gap-2">
         {job.status === 'queued' && (
           <button type="button" className="btn-primary col-span-2" onClick={() => void onStart()}>
-            Baskıya başla (stok rezerv)
+            {t('jobStart')}
           </button>
         )}
         {job.status === 'printing' && (
           <>
             <button type="button" className="btn-primary" onClick={() => void completeJob(job.id)}>
-              Tamamla
+              {t('jobComplete')}
             </button>
             <button
               type="button"
               className="btn-secondary"
               onClick={() => void failJob(job.id, failNote)}
             >
-              Başarısız
+              {t('jobFail')}
             </button>
             <input
               className="col-span-2"
-              placeholder="Hata notu"
+              placeholder={t('jobFailNote')}
               value={failNote}
               onChange={(e) => setFailNote(e.target.value)}
             />
@@ -220,7 +224,7 @@ export function IsDetailPage() {
               navigate(`/isler/${next.id}`)
             }}
           >
-            Tekrar sipariş
+            {t('jobReorder')}
           </button>
         )}
         {job.status === 'done' && (
@@ -231,7 +235,7 @@ export function IsDetailPage() {
               void db.jobs.update(job.id, { status: 'delivered', updatedAt: nowIso() })
             }
           >
-            Teslim edildi işaretle
+            {t('jobMarkDelivered')}
           </button>
         )}
         <button
@@ -242,7 +246,7 @@ export function IsDetailPage() {
             navigate('/isler')
           }}
         >
-          İptal / sil
+          {t('jobCancelDelete')}
         </button>
       </div>
     </div>

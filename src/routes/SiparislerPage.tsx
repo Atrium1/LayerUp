@@ -4,8 +4,10 @@ import { db } from '../lib/db/dexie'
 import { useProfile } from '../hooks/useWorkshop'
 import { createJobFromTemplate } from '../lib/jobs'
 import { id, nowIso } from '../lib/id'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function SiparislerPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const orders = useLiveQuery(
     async () =>
@@ -58,10 +60,10 @@ export function SiparislerPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-moss">Müşteri siparişleri</h2>
+      <h2 className="text-xl font-bold text-moss">{t('ordersTitle')}</h2>
       <div className="space-y-2">
         {(orders ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">Sipariş yok.</p>
+          <p className="card-panel p-4 text-sm text-ink/60">{t('ordersEmpty')}</p>
         )}
         {(orders ?? []).map((o) => (
           <div key={o.id} className="card-panel space-y-2 p-4">
@@ -79,7 +81,7 @@ export function SiparislerPage() {
                   className="btn-primary !py-2 text-sm"
                   onClick={() => void approve(o.id)}
                 >
-                  Onayla → iş
+                  {t('ordersApprove')}
                 </button>
                 <button
                   type="button"
@@ -91,7 +93,7 @@ export function SiparislerPage() {
                     })
                   }
                 >
-                  Reddet
+                  {t('ordersReject')}
                 </button>
               </div>
             )}
@@ -99,7 +101,7 @@ export function SiparislerPage() {
         ))}
       </div>
       <Link to="/m" className="btn-secondary block text-center">
-        Müşteri kataloğunu aç
+        {t('ordersOpenCatalog')}
       </Link>
     </div>
   )

@@ -80,11 +80,11 @@ export function calculateQuote(input: CostInput): QuoteBreakdown {
       : priceRushed
 
   const lines: QuoteBreakdown['lines'] = [
-    { label: 'Filament (AMS/fire dahil)', amount: round2(filamentCost) },
-    { label: 'Elektrik', amount: round2(electricityCost) },
-    { label: 'Makine / bakım payı', amount: round2(overheadCost) },
-    { label: 'İşçilik', amount: round2(laborCost) },
-    { label: 'Paketleme', amount: round2(packagingCost) },
+    { label: 'costLineFilament', amount: round2(filamentCost) },
+    { label: 'costLineElectricity', amount: round2(electricityCost) },
+    { label: 'costLineOverhead', amount: round2(overheadCost) },
+    { label: 'costLineLabor', amount: round2(laborCost) },
+    { label: 'costLinePackaging', amount: round2(packagingCost) },
   ]
 
   return {

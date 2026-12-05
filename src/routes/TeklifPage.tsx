@@ -7,7 +7,13 @@ import { calculateQuote } from '../lib/costing'
 import { QuoteBreakdownView } from '../components/QuoteBreakdownView'
 import { MultiPlateEditor, emptyPlate } from '../components/MultiPlateEditor'
 import { PlateSummaryTable } from '../components/PlateSummaryTable'
-import { buildWhatsAppQuoteText, downloadQuotePdf, openWhatsApp } from '../lib/quoteShare'
+import {
+  buildWhatsAppQuoteText,
+  downloadQuotePdf,
+  openWhatsApp,
+  type QuoteShareCopy,
+} from '../lib/quoteShare'
+import type { EnMessages } from '../i18n/locales/en'
 import { schedulePlates } from '../lib/schedule'
 import {
   enrichPlatesFromStock,
@@ -17,8 +23,10 @@ import { DEFAULT_CHECKLIST } from '../lib/defaults'
 import { id, nowIso } from '../lib/id'
 import type { ProductTemplate, TemplatePlate } from '../types'
 import { createJobFromTemplate } from '../lib/jobs'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function TeklifPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const navigate = useNavigate()
   const settings = useLiveCost(profile?.workshopId)
@@ -49,7 +57,35 @@ export function TeklifPage() {
 
   const [mode, setMode] = useState<'slicer' | 'template'>('slicer')
   const [templateId, setTemplateId] = useState('')
-  const [productName, setProductName] = useState('Müşteri ürünü')
+  const [productName, setProductName] = useState(() => t('quoteDefaultName'))
+
+  const shareCopy: QuoteShareCopy = useMemo(
+    () => ({
+      hello: (name) => t('shareHello', { name: name ? ` ${name}` : '' }),
+      title: (product) => t('shareTitle', { product }),
+      price: (price) => t('sharePrice', { price }),
+      hours: (hours) => t('shareHours', { hours }),
+      filament: (grams) => t('shareFilament', { grams }),
+      delivery: (date) => t('shareDelivery', { date }),
+      rush: (pct) => t('shareRush', { pct }),
+      platesHeader: t('sharePlates'),
+      lineItems: t('shareLineItems'),
+      closing: t('shareClosing'),
+      pdfTitle: t('sharePdfTitle'),
+      pdfPrice: (price) => t('sharePdfPrice', { price }),
+      pdfHours: (hours) => t('sharePdfHours', { hours }),
+      pdfDelivery: (date) => t('sharePdfDelivery', { date }),
+      pdfBreakdown: t('sharePdfBreakdown'),
+      lineLabel: (key) => {
+        try {
+          return t(key as keyof EnMessages)
+        } catch {
+          return key
+        }
+      },
+    }),
+    [t],
+  )
   const [plates, setPlates] = useState<TemplatePlate[]>(() => [emptyPlate(0, [])])
   const [rush, setRush] = useState(false)
   const [packaging, setPackaging] = useState(20)
@@ -125,7 +161,7 @@ export function TeklifPage() {
       const row: ProductTemplate = {
         id: id(),
         workshopId: profile.workshopId,
-        name: productName.trim() || 'Yeni ürün',
+        name: productName.trim() || t('productNew'),
         plates: workingPlates,
         amsWastePct: ams,
         packagingCost: packaging,
@@ -138,7 +174,7 @@ export function TeklifPage() {
         updatedAt: nowIso(),
       }
       await db.templates.add(row)
-      setMsg('Şablon kaydedildi')
+      setMsg(t('quoteTemplateSaved'))
       setMode('template')
       setTemplateId(row.id)
     } finally {
@@ -156,7 +192,7 @@ export function TeklifPage() {
         const row: ProductTemplate = {
           id: id(),
           workshopId: profile.workshopId,
-          name: productName.trim() || 'Teklif ürünü',
+          name: productName.trim() || t('quoteFallbackName'),
           plates: workingPlates,
           amsWastePct: ams,
           packagingCost: packaging,
@@ -190,10 +226,8 @@ export function TeklifPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-moss">Teklif</h2>
-        <p className="text-sm text-ink/60">
-          Slicer’daki plate / renk / gram / süreyi gir. Filament fiyatı stoktan gelir.
-        </p>
+        <h2 className="text-xl font-bold text-moss">{t('quoteTitle')}</h2>
+        <p className="text-sm text-ink/60">{t('quoteHint')}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
@@ -202,28 +236,28 @@ export function TeklifPage() {
           className={mode === 'slicer' ? 'btn-primary' : 'btn-secondary'}
           onClick={() => setMode('slicer')}
         >
-          Slicer girişi
+          {t('quoteSlicer')}
         </button>
         <button
           type="button"
           className={mode === 'template' ? 'btn-primary' : 'btn-secondary'}
           onClick={() => setMode('template')}
         >
-          Kayıtlı şablon
+          {t('quoteTemplate')}
         </button>
       </div>
 
       {mode === 'template' ? (
         <div className="field">
-          <label>Ürün şablonu</label>
+          <label>{t('quoteSelectTemplate')}</label>
           <select
             value={templateId}
             onChange={(e) => setTemplateId(e.target.value)}
           >
-            <option value="">Seç…</option>
-            {(templates ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name} ({t.plates.length} plate)
+            <option value="">{t('quoteSelect')}</option>
+            {(templates ?? []).map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name} ({tpl.plates.length} {t('plates')})
               </option>
             ))}
           </select>
@@ -231,7 +265,7 @@ export function TeklifPage() {
       ) : (
         <>
           <div className="field">
-            <label>Ürün / müşteri adı</label>
+            <label>{t('quoteProductName')}</label>
             <input
               value={productName}
               onChange={(e) => setProductName(e.target.value)}
@@ -246,7 +280,7 @@ export function TeklifPage() {
 
           <div className="card-panel grid grid-cols-2 gap-2 p-3">
             <div className="field !mb-0">
-              <label>AMS fire</label>
+              <label>{t('quoteAmsWaste')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -255,7 +289,7 @@ export function TeklifPage() {
               />
             </div>
             <div className="field !mb-0">
-              <label>Paket ₺</label>
+              <label>{t('quotePackaging')}</label>
               <input
                 type="number"
                 value={packaging}
@@ -263,7 +297,7 @@ export function TeklifPage() {
               />
             </div>
             <div className="field !mb-0">
-              <label>İşçilik dk</label>
+              <label>{t('quoteLaborMin')}</label>
               <input
                 type="number"
                 value={laborMin}
@@ -271,7 +305,7 @@ export function TeklifPage() {
               />
             </div>
             <div className="field !mb-0">
-              <label>Kâr (0.35)</label>
+              <label>{t('quoteMargin')}</label>
               <input
                 type="number"
                 step="0.01"
@@ -285,22 +319,22 @@ export function TeklifPage() {
 
       {mode === 'template' && template && (
         <p className="text-sm text-ink/60">
-          {template.plates.length} plate · AMS %{Math.round(template.amsWastePct * 100)} ·
-          paket {template.packagingCost} ₺
+          {template.plates.length} {t('plates')} · AMS %{Math.round(template.amsWastePct * 100)} ·
+          {template.packagingCost} ₺
         </p>
       )}
 
       <label className="flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-        Ekspres / acil (+%{Math.round((settings?.rushPct ?? 0.25) * 100)})
+        {t('quoteRush')} (+%{Math.round((settings?.rushPct ?? 0.25) * 100)})
       </label>
 
       {missing.length > 0 && (
         <div className="card-panel space-y-1 p-3">
-          <p className="chip warn">Stokta fiyatı olmayan filament</p>
+          <p className="chip warn">{t('quoteMissingStock')}</p>
           <p className="text-sm text-ink/70">{missing.join(', ')}</p>
           <Link to="/stok" className="text-sm font-semibold text-leaf">
-            Stoka filament ekle →
+            {t('quoteAddStock')}
           </Link>
         </div>
       )}
@@ -315,7 +349,9 @@ export function TeklifPage() {
 
       {quote && <QuoteBreakdownView quote={quote} />}
       {delivery && (
-        <p className="text-sm text-ink/60">Teslim önerisi: {delivery}</p>
+        <p className="text-sm text-ink/60">
+          {t('quoteDelivery')} {delivery}
+        </p>
       )}
 
       {msg && <p className="chip">{msg}</p>}
@@ -337,11 +373,12 @@ export function TeklifPage() {
                         .map((g) => `${g.color} ${g.grams}g`)
                         .join(' + ')}`,
                   ),
+                  copy: shareCopy,
                 }),
               )
             }
           >
-            WhatsApp
+            {t('quoteWhatsApp')}
           </button>
           <button
             type="button"
@@ -351,10 +388,11 @@ export function TeklifPage() {
                 productName: displayName,
                 quote,
                 deliveryEstimate: delivery,
+                copy: shareCopy,
               })
             }
           >
-            PDF
+            {t('quotePdf')}
           </button>
         </div>
       )}
@@ -367,7 +405,7 @@ export function TeklifPage() {
             disabled={busy || workingPlates.length === 0}
             onClick={() => void saveAsTemplate()}
           >
-            Şablon olarak kaydet
+            {t('quoteSaveTemplate')}
           </button>
         )}
         <button
@@ -376,7 +414,7 @@ export function TeklifPage() {
           disabled={busy || (!template && mode === 'template') || workingPlates.length === 0}
           onClick={() => void createJob()}
         >
-          {busy ? '…' : 'İşe çevir + planla'}
+          {busy ? '…' : t('quoteCreateJob')}
         </button>
       </div>
     </div>

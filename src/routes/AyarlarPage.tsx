@@ -22,9 +22,15 @@ import {
   scheduleEveningHizalama,
 } from '../lib/backup/scheduleEvening'
 import { format, parseISO } from 'date-fns'
-import { tr } from 'date-fns/locale'
+import { enUS, tr as trLocale } from 'date-fns/locale'
+import { useI18n } from '../i18n/I18nProvider'
+import { useTheme, type ThemeMode } from '../theme/ThemeProvider'
+import type { Locale } from '../i18n/types'
 
 export function AyarlarPage() {
+  const { t, locale, setLocale } = useI18n()
+  const { mode, setMode } = useTheme()
+  const dateLocale = locale === 'tr' ? trLocale : enUS
   const { profile, refresh } = useProfile()
   const settings = useLiveCost(profile?.workshopId)
   const workshop = useWorkshopMeta(profile?.workshopId)
@@ -73,9 +79,8 @@ export function AyarlarPage() {
     setHizMsg(null)
     try {
       await scheduleEveningHizalama(hizalama)
-      setHizMsg(
-        `Hatırlatma ayarlandı: her gün ${String(hizalama.hour).padStart(2, '0')}:${String(hizalama.minute).padStart(2, '0')}`,
-      )
+      const time = `${String(hizalama.hour).padStart(2, '0')}:${String(hizalama.minute).padStart(2, '0')}`
+      setHizMsg(t('reminderSet', { time }))
     } catch (e) {
       setHizMsg(e instanceof Error ? e.message : String(e))
     } finally {
@@ -89,7 +94,7 @@ export function AyarlarPage() {
     try {
       await exportAndShare(hizalama.includePhotos)
       setHizalama(loadHizalamaPrefs())
-      setHizMsg('Yedek hazırlandı / paylaşıldı')
+      setHizMsg(t('backupDone'))
     } catch (e) {
       setHizMsg(e instanceof Error ? e.message : String(e))
     } finally {
@@ -104,7 +109,7 @@ export function AyarlarPage() {
       const text = await file.text()
       const backup = parseBackupJson(text)
       const { merged } = await importBackup(backup)
-      setHizMsg(`İçe aktarım tamam · ~${merged} kayıt birleştirildi`)
+      setHizMsg(t('importDone', { count: merged }))
     } catch (e) {
       setHizMsg(e instanceof Error ? e.message : String(e))
     } finally {
@@ -112,19 +117,41 @@ export function AyarlarPage() {
     }
   }
 
-  if (!form) return <p>Yükleniyor…</p>
+  if (!form) return <p>{t('loading')}</p>
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-moss">Ayarlar</h2>
+      <h2 className="text-xl font-bold text-moss">{t('settingsTitle')}</h2>
+
+      <section className="card-panel space-y-3 p-4">
+        <h3 className="font-semibold text-moss">{t('settingsAppearance')}</h3>
+        <div className="field !mb-0">
+          <label>{t('settingsLanguage')}</label>
+          <select
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+          >
+            <option value="tr">{t('settingsLangTr')}</option>
+            <option value="en">{t('settingsLangEn')}</option>
+          </select>
+        </div>
+        <div className="field !mb-0">
+          <label>{t('settingsTheme')}</label>
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value as ThemeMode)}
+          >
+            <option value="system">{t('settingsThemeSystem')}</option>
+            <option value="light">{t('settingsThemeLight')}</option>
+            <option value="dark">{t('settingsThemeDark')}</option>
+          </select>
+        </div>
+      </section>
 
       <section className="card-panel space-y-3 p-4">
         <div>
-          <h3 className="font-semibold text-moss">Akşam hizalama</h3>
-          <p className="text-xs text-ink/60">
-            Bulut sync yok. Akşam JSON yedek → WhatsApp/Drive ile paylaş → diğer telefonda içe
-            aktar. Aynı kayıtta son yazan kazanır.
-          </p>
+          <h3 className="font-semibold text-moss">{t('settingsEvening')}</h3>
+          <p className="text-xs text-ink/60">{t('settingsEveningHint')}</p>
         </div>
 
         <label className="flex items-center gap-2 text-sm font-semibold">
@@ -133,12 +160,12 @@ export function AyarlarPage() {
             checked={hizalama.enabled}
             onChange={(e) => patchHizalama({ enabled: e.target.checked })}
           />
-          Akşam hatırlatması açık
+          {t('settingsEveningEnabled')}
         </label>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="field !mb-0">
-            <label>Saat</label>
+            <label>{t('settingsHour')}</label>
             <input
               type="number"
               min={0}
@@ -148,7 +175,7 @@ export function AyarlarPage() {
             />
           </div>
           <div className="field !mb-0">
-            <label>Dakika</label>
+            <label>{t('settingsMinute')}</label>
             <input
               type="number"
               min={0}
@@ -165,7 +192,7 @@ export function AyarlarPage() {
             checked={hizalama.includePhotos}
             onChange={(e) => patchHizalama({ includePhotos: e.target.checked })}
           />
-          Fotoğrafları dahil et (dosya büyür)
+          {t('settingsIncludePhotos')}
         </label>
 
         <button
@@ -174,7 +201,7 @@ export function AyarlarPage() {
           disabled={busy}
           onClick={() => void saveHizalamaSchedule()}
         >
-          Hatırlatmayı kaydet / izin iste
+          {t('settingsSaveReminder')}
         </button>
 
         <div className="grid grid-cols-2 gap-2">
@@ -184,7 +211,7 @@ export function AyarlarPage() {
             disabled={busy}
             onClick={() => void onExport()}
           >
-            Dışa aktar / Paylaş
+            {t('settingsExportShare')}
           </button>
           <button
             type="button"
@@ -192,7 +219,7 @@ export function AyarlarPage() {
             disabled={busy}
             onClick={() => fileRef.current?.click()}
           >
-            İçe aktar
+            {t('settingsImport')}
           </button>
         </div>
         <input
@@ -208,48 +235,48 @@ export function AyarlarPage() {
         />
 
         <p className="text-xs text-ink/50">
-          Son yedek:{' '}
+          {t('settingsLastBackup')}{' '}
           {hizalama.lastExportAt
-            ? format(parseISO(hizalama.lastExportAt), 'd MMM yyyy HH:mm', { locale: tr })
-            : 'henüz yok'}
+            ? format(parseISO(hizalama.lastExportAt), 'd MMM yyyy HH:mm', {
+                locale: dateLocale,
+              })
+            : t('settingsLastBackupNone')}
         </p>
         {hizMsg && <p className="chip">{hizMsg}</p>}
       </section>
 
       <section className="card-panel space-y-2 p-4">
-        <h3 className="font-semibold">Atölye</h3>
-        <p className="text-sm">
-          {workshop?.name}
-        </p>
-        <p className="text-xs text-ink/60">
-          İki telefon için asıl yol akşam hizalama dosyasıdır.
-        </p>
+        <h3 className="font-semibold">{t('settingsWorkshop')}</h3>
+        <p className="text-sm">{workshop?.name}</p>
+        <p className="text-xs text-ink/60">{t('settingsWorkshopHint')}</p>
         <details className="text-sm">
-          <summary className="cursor-pointer font-semibold text-leaf">Lokal davet kodu</summary>
+          <summary className="cursor-pointer font-semibold text-leaf">
+            {t('settingsLocalInvite')}
+          </summary>
           <p className="mt-2 text-xs text-ink/60">
-            Kod: <strong>{workshop?.inviteCode}</strong> (aynı cihaz / nadir kullanım)
+            <strong>{workshop?.inviteCode}</strong>
           </p>
           <div className="field mt-2">
-            <label>E-posta notu</label>
+            <label>Email</label>
             <input
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="arkadas@mail.com"
+              placeholder="friend@mail.com"
             />
           </div>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => {
-              const text = `LayerUp\nKod: ${workshop?.inviteCode}`
+              const text = `LayerUp\n${workshop?.inviteCode}`
               void navigator.clipboard?.writeText(text)
-              setSyncMsg('Kopyalandı')
+              setSyncMsg(t('settingsCopy'))
             }}
           >
-            Kopyala
+            {t('settingsCopy')}
           </button>
           <div className="field">
-            <label>Koda katıl</label>
+            <label>{t('settingsJoinCode')}</label>
             <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} />
           </div>
           <button
@@ -260,43 +287,43 @@ export function AyarlarPage() {
                 await joinWorkshopByCode(
                   joinCode,
                   inviteEmail || 'operator@local',
-                  'Operatör',
+                  'Operator',
                 )
                 await refresh()
-                setSyncMsg('Katıldın')
+                setSyncMsg(t('settingsJoin'))
               } catch (e) {
                 setSyncMsg(e instanceof Error ? e.message : String(e))
               }
             }}
           >
-            Katıl
+            {t('settingsJoin')}
           </button>
         </details>
         {syncMsg && <p className="text-sm text-ink/70">{syncMsg}</p>}
       </section>
 
       <form className="card-panel space-y-2 p-4" onSubmit={save}>
-        <h3 className="font-semibold">Maliyet varsayılanları (A1)</h3>
+        <h3 className="font-semibold">{t('settingsCostDefaults')}</h3>
         {(
           [
-            ['electricityPrice', 'Elektrik ₺/kWh'],
-            ['a1Kw', 'A1 ortalama kW'],
-            ['hourlyOverhead', 'Saatlik amortisman/bakım ₺'],
-            ['defaultMarginPct', 'Kâr oranı (0.35)'],
-            ['fixedMarkup', 'Sabit ek ₺'],
-            ['rushPct', 'Ekspres oranı'],
-            ['minPriceFloor', 'Min. fiyat ₺'],
-            ['workHoursPerDay', 'Günlük baskı saati'],
-            ['plateChangeoverMin', 'Plate arası dk'],
-            ['defaultAmsWastePct', 'AMS fire'],
-            ['laborHourlyRate', 'İşçilik ₺/saat'],
-            ['failureBufferPct', 'Fire tamponu'],
-            ['maintenanceEveryHours', 'Bakım her X saat'],
-            ['packingBufferDays', 'Teslim tampon gün'],
+            ['electricityPrice', 'costElectricity'],
+            ['a1Kw', 'costA1Kw'],
+            ['hourlyOverhead', 'costOverhead'],
+            ['defaultMarginPct', 'costMargin'],
+            ['fixedMarkup', 'costFixed'],
+            ['rushPct', 'costRush'],
+            ['minPriceFloor', 'costMinFloor'],
+            ['workHoursPerDay', 'costWorkHours'],
+            ['plateChangeoverMin', 'costChangeover'],
+            ['defaultAmsWastePct', 'costAms'],
+            ['laborHourlyRate', 'costLabor'],
+            ['failureBufferPct', 'costFailureBuffer'],
+            ['maintenanceEveryHours', 'costMaintenanceEvery'],
+            ['packingBufferDays', 'costPackingBuffer'],
           ] as const
-        ).map(([key, label]) => (
+        ).map(([key, labelKey]) => (
           <div className="field" key={key}>
-            <label>{label}</label>
+            <label>{t(labelKey)}</label>
             <input
               type="number"
               step="any"
@@ -306,13 +333,13 @@ export function AyarlarPage() {
           </div>
         ))}
         <div className="field">
-          <label>Min fiyat modu</label>
+          <label>{t('costMinMode')}</label>
           <select
             value={form.minPriceMode}
             onChange={(e) => patch('minPriceMode', e.target.value as MinPriceMode)}
           >
-            <option value="warn">Uyarı</option>
-            <option value="block">Engelle</option>
+            <option value="warn">{t('costWarn')}</option>
+            <option value="block">{t('costBlock')}</option>
           </select>
         </div>
         <label className="flex items-center gap-2 text-sm font-semibold">
@@ -321,10 +348,10 @@ export function AyarlarPage() {
             checked={form.continuousPrinting}
             onChange={(e) => patch('continuousPrinting', e.target.checked)}
           />
-          Sürekli baskı (gece dahil)
+          {t('costContinuous')}
         </label>
         <button type="submit" className="btn-primary">
-          Kaydet
+          {t('save')}
         </button>
       </form>
 
@@ -333,16 +360,16 @@ export function AyarlarPage() {
         className="text-sm font-semibold text-leaf"
         onClick={() => setShowAdvanced((v) => !v)}
       >
-        {showAdvanced ? 'Gelişmiş ayarları gizle' : 'Gelişmiş / isteğe bağlı (bulut)'}
+        {showAdvanced ? t('settingsHideAdvanced') : t('settingsAdvanced')}
       </button>
 
       {showAdvanced && (
         <>
           <section className="card-panel space-y-2 p-4 opacity-90">
-            <h3 className="font-semibold">Google Takvim (isteğe bağlı)</h3>
+            <h3 className="font-semibold">{t('settingsGcal')}</h3>
             <p className="text-xs text-ink/60">
-              Client ID: {import.meta.env.VITE_GOOGLE_CLIENT_ID ? 'tanımlı' : 'yok'} · bekleyen{' '}
-              {outbox ?? 0}
+              Client ID:{' '}
+              {import.meta.env.VITE_GOOGLE_CLIENT_ID ? 'ok' : '—'} · {outbox ?? 0}
             </p>
             {gcalMsg && <p className="chip">{gcalMsg}</p>}
             <button
@@ -351,41 +378,40 @@ export function AyarlarPage() {
               onClick={async () => {
                 try {
                   await connectGoogleCalendar()
-                  setGcalMsg('Bağlandı')
+                  setGcalMsg(t('settingsConnect'))
                 } catch (e) {
                   setGcalMsg(e instanceof Error ? e.message : String(e))
                 }
               }}
             >
-              Bağla
+              {t('settingsConnect')}
             </button>
             <button
               type="button"
               className="btn-secondary"
               onClick={() => {
                 setGoogleCalendarEnabled(false)
-                setGcalMsg('Kapalı')
+                setGcalMsg(t('settingsClose'))
               }}
             >
-              Kapat
+              {t('settingsClose')}
             </button>
             <button
               type="button"
               className="btn-secondary"
               onClick={() => void flushCalendarOutbox()}
             >
-              Outbox gönder
+              {t('settingsFlushOutbox')}
             </button>
             <p className="text-xs text-ink/50">
-              Durum: {isGoogleCalendarEnabled() ? 'açık' : 'kapalı'}
+              {t('settingsStatus')}{' '}
+              {isGoogleCalendarEnabled() ? t('settingsOn') : t('settingsOff')}
             </p>
           </section>
 
           <section className="card-panel space-y-2 p-4 opacity-90">
-            <h3 className="font-semibold">Supabase (isteğe bağlı)</h3>
-            <p className="text-xs text-ink/60">
-              Ana senkron yolu değil. Env yoksa lokal çalışır.
-            </p>
+            <h3 className="font-semibold">{t('settingsSupabase')}</h3>
+            <p className="text-xs text-ink/60">{t('settingsSupabaseHint')}</p>
             <button
               type="button"
               className="btn-secondary"
@@ -393,14 +419,14 @@ export function AyarlarPage() {
                 await ensureNotificationPermission()
                 if (!profile) return
                 if (!isSupabaseConfigured()) {
-                  setSyncMsg('Supabase env yok')
+                  setSyncMsg('no env')
                   return
                 }
                 const r = await syncWorkshop(profile.workshopId)
-                setSyncMsg(r.ok ? 'Sync tamam' : 'Atlandı')
+                setSyncMsg(r.ok ? 'ok' : 'skip')
               }}
             >
-              Sync dene
+              {t('settingsSyncTry')}
             </button>
             {syncMsg && <p className="text-sm">{syncMsg}</p>}
           </section>

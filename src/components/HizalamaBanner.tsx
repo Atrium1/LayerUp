@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { loadHizalamaPrefs, saveHizalamaPrefs } from '../lib/backup/prefs'
 import { exportAndShare } from '../lib/backup/native'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function HizalamaBanner() {
+  const { t } = useI18n()
   const [show, setShow] = useState(false)
 
   useEffect(() => {
@@ -13,11 +15,9 @@ export function HizalamaBanner() {
   if (!show) return null
 
   return (
-    <div className="mb-4 rounded-xl border border-clay/40 bg-[#fde8d8] p-3">
-      <p className="text-sm font-semibold text-clay">Akşam yedeğin hazır</p>
-      <p className="mt-1 text-xs text-ink/70">
-        Arkadaşına iletmek için paylaş — veya daha sonra Ayarlar’dan aktar.
-      </p>
+    <div className="hizalama-banner mb-4 rounded-xl border p-3">
+      <p className="text-sm font-semibold text-clay">{t('hizalamaReady')}</p>
+      <p className="mt-1 text-xs text-ink/70">{t('hizalamaReadyHint')}</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -31,7 +31,7 @@ export function HizalamaBanner() {
             }
           }}
         >
-          Paylaş / Aktar
+          {t('hizalamaShare')}
         </button>
         <button
           type="button"
@@ -42,7 +42,7 @@ export function HizalamaBanner() {
             setShow(false)
           }}
         >
-          Gizle
+          {t('hizalamaDismiss')}
         </button>
       </div>
     </div>

@@ -6,8 +6,10 @@ import { useProfile } from '../hooks/useWorkshop'
 import { applyStockMovement } from '../lib/stock'
 import { id, nowIso } from '../lib/id'
 import { COMMON_FILAMENT_BRANDS } from '../lib/stockPricing'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function StokPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const spools = useLiveQuery(
     async () =>
@@ -57,8 +59,8 @@ export function StokPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-moss">Filament stok</h2>
-        <p className="text-sm text-ink/60">Marka, malzeme, renk ve ₺/kg burada tutulur.</p>
+        <h2 className="text-xl font-bold text-moss">{t('stockTitle')}</h2>
+        <p className="text-sm text-ink/60">{t('stockHint')}</p>
       </div>
 
       <datalist id="filament-brands">
@@ -92,14 +94,14 @@ export function StokPage() {
                     className="flex-1"
                     value={editBrand}
                     onChange={(e) => setEditBrand(e.target.value)}
-                    placeholder="Marka"
+                    placeholder={t('stockBrand')}
                   />
                   <button
                     type="button"
                     className="btn-primary !w-auto !py-2 px-3 text-xs"
                     onClick={() => void saveBrand(s.id)}
                   >
-                    Kaydet
+                    {t('save')}
                   </button>
                 </div>
               ) : (
@@ -111,7 +113,7 @@ export function StokPage() {
                     setEditBrand(s.brand ?? '')
                   }}
                 >
-                  Markayı düzenle
+                  {t('stockEditBrand')}
                 </button>
               )}
 
@@ -158,7 +160,7 @@ export function StokPage() {
                     })
                   }
                 >
-                  Arşiv
+                  {t('stockArchive')}
                 </button>
               </div>
             </div>
@@ -167,9 +169,9 @@ export function StokPage() {
       </div>
 
       <form className="card-panel space-y-2 p-4" onSubmit={addFilament}>
-        <h3 className="font-semibold">Filament ekle</h3>
+        <h3 className="font-semibold">{t('stockAdd')}</h3>
         <div className="field">
-          <label>Marka</label>
+          <label>{t('stockBrand')}</label>
           <input
             list="filament-brands"
             value={brand}
@@ -179,20 +181,20 @@ export function StokPage() {
           />
         </div>
         <div className="field">
-          <label>Malzeme</label>
+          <label>{t('stockMaterial')}</label>
           <input value={material} onChange={(e) => setMaterial(e.target.value)} required />
         </div>
         <div className="field">
-          <label>Renk</label>
+          <label>{t('stockColor')}</label>
           <input value={color} onChange={(e) => setColor(e.target.value)} required />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="field">
-            <label>Gram</label>
+            <label>{t('stockGrams')}</label>
             <input type="number" value={grams} onChange={(e) => setGrams(Number(e.target.value))} />
           </div>
           <div className="field">
-            <label>₺/kg</label>
+            <label>{t('stockPerKg')}</label>
             <input
               type="number"
               value={costPerKg}
@@ -201,7 +203,7 @@ export function StokPage() {
           </div>
         </div>
         <button type="submit" className="btn-primary">
-          Ekle
+          {t('save')}
         </button>
       </form>
     </div>

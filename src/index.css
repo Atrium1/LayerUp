@@ -1,15 +1,61 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #12241c;
-  --color-moss: #0f3d2e;
-  --color-leaf: #1f6b4f;
-  --color-mint: #c8e6d8;
-  --color-sand: #f4f7f5;
-  --color-clay: #c45c26;
-  --color-line: #d5e3db;
+  --color-ink: var(--app-ink);
+  --color-moss: var(--app-moss);
+  --color-leaf: var(--app-leaf);
+  --color-mint: var(--app-mint);
+  --color-sand: var(--app-sand);
+  --color-clay: var(--app-clay);
+  --color-line: var(--app-line);
+  --color-card: var(--app-card);
+  --color-panel: var(--app-panel);
   --font-sans: "Segoe UI", "SF Pro Text", system-ui, sans-serif;
   --font-display: "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+}
+
+:root,
+[data-theme="light"] {
+  --app-ink: #12241c;
+  --app-moss: #0f3d2e;
+  --app-leaf: #1f6b4f;
+  --app-mint: #c8e6d8;
+  --app-sand: #f4f7f5;
+  --app-clay: #c45c26;
+  --app-line: #d5e3db;
+  --app-card: rgba(255, 255, 255, 0.78);
+  --app-panel: #ffffff;
+  --app-grad-a: #dcefe6;
+  --app-grad-b: #e8f2ec;
+  --app-nav: rgba(255, 255, 255, 0.95);
+  --app-header: rgba(244, 247, 245, 0.9);
+  --app-field-label: #3d5a4c;
+  --app-chip-warn-bg: #fde8d8;
+  --app-chip-danger-bg: #fde2e2;
+  --app-chip-danger: #b42318;
+  --app-banner-bg: #fde8d8;
+}
+
+[data-theme="dark"] {
+  --app-ink: #e8f2ec;
+  --app-moss: #8fd4b5;
+  --app-leaf: #6bc49a;
+  --app-mint: #1a3d30;
+  --app-sand: #0c1612;
+  --app-clay: #e8925c;
+  --app-line: #243830;
+  --app-card: rgba(18, 36, 28, 0.88);
+  --app-panel: #14241c;
+  --app-grad-a: #132820;
+  --app-grad-b: #0f1f18;
+  --app-nav: rgba(12, 22, 18, 0.96);
+  --app-header: rgba(12, 22, 18, 0.92);
+  --app-field-label: #9db8aa;
+  --app-chip-warn-bg: #3d2a1c;
+  --app-chip-danger-bg: #3d1c1c;
+  --app-chip-danger: #f0a0a0;
+  --app-banner-bg: #3d2a1c;
+  color-scheme: dark;
 }
 
 html,
@@ -21,11 +67,12 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--color-ink);
+  color: var(--app-ink);
   background:
-    radial-gradient(1200px 600px at 10% -10%, #dcefe6 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #e8f2ec 0%, transparent 50%),
-    var(--color-sand);
+    radial-gradient(1200px 600px at 10% -10%, var(--app-grad-a) 0%, transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, var(--app-grad-b) 0%, transparent 50%),
+    var(--app-sand);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 #root {
@@ -39,14 +86,14 @@ body {
 }
 
 .card-panel {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid var(--color-line);
+  background: var(--app-card);
+  border: 1px solid var(--app-line);
   border-radius: 1rem;
 }
 
 .btn-primary {
-  background: var(--color-moss);
-  color: white;
+  background: var(--app-moss);
+  color: var(--app-sand);
   border-radius: 0.85rem;
   padding: 0.85rem 1.1rem;
   font-weight: 600;
@@ -54,14 +101,18 @@ body {
   border: none;
 }
 
+[data-theme="dark"] .btn-primary {
+  color: #0c1612;
+}
+
 .btn-primary:disabled {
   opacity: 0.5;
 }
 
 .btn-secondary {
-  background: white;
-  color: var(--color-moss);
-  border: 1px solid var(--color-line);
+  background: var(--app-panel);
+  color: var(--app-moss);
+  border: 1px solid var(--app-line);
   border-radius: 0.85rem;
   padding: 0.75rem 1rem;
   font-weight: 600;
@@ -78,16 +129,17 @@ body {
 .field label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #3d5a4c;
+  color: var(--app-field-label);
 }
 
 .field input,
 .field select,
 .field textarea {
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--app-line);
   border-radius: 0.75rem;
   padding: 0.7rem 0.85rem;
-  background: white;
+  background: var(--app-panel);
+  color: var(--app-ink);
   font: inherit;
 }
 
@@ -99,18 +151,33 @@ body {
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
-  background: var(--color-mint);
-  color: var(--color-moss);
+  background: var(--app-mint);
+  color: var(--app-moss);
 }
 
 .chip.warn {
-  background: #fde8d8;
-  color: var(--color-clay);
+  background: var(--app-chip-warn-bg);
+  color: var(--app-clay);
 }
 
 .chip.danger {
-  background: #fde2e2;
-  color: #b42318;
+  background: var(--app-chip-danger-bg);
+  color: var(--app-chip-danger);
+}
+
+.app-header {
+  background: var(--app-header);
+  border-color: var(--app-line);
+}
+
+.app-nav {
+  background: var(--app-nav);
+  border-color: var(--app-line);
+}
+
+.hizalama-banner {
+  background: var(--app-banner-bg);
+  border-color: color-mix(in srgb, var(--app-clay) 40%, transparent);
 }
 
 .sr-only {

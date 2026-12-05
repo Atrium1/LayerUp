@@ -5,8 +5,10 @@ import { useProfile } from '../hooks/useWorkshop'
 import { formatTry } from '../lib/costing'
 import { calculateQuote } from '../lib/costing'
 import { useLiveCost } from '../hooks/useWorkshop'
+import { useI18n } from '../i18n/I18nProvider'
 
 export function UrunlerPage() {
+  const { t } = useI18n()
   const { profile } = useProfile()
   const settings = useLiveCost(profile?.workshopId)
   const templates = useLiveQuery(
@@ -25,19 +27,17 @@ export function UrunlerPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-moss">Ürün şablonları</h2>
-          <p className="text-sm text-ink/60">Tekrarlayan baskıları kaydet.</p>
+          <h2 className="text-xl font-bold text-moss">{t('productsTitle')}</h2>
+          <p className="text-sm text-ink/60">{t('productsHint')}</p>
         </div>
         <Link to="/urunler/yeni" className="btn-primary !w-auto px-4 py-2 text-sm">
-          Yeni
+          {t('new')}
         </Link>
       </div>
 
       <div className="space-y-2">
         {(templates ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">
-            Henüz şablon yok. Sık bastığın ürünü bir kez kaydet.
-          </p>
+          <p className="card-panel p-4 text-sm text-ink/60">{t('productsEmpty')}</p>
         )}
         {(templates ?? []).map((t) => {
           const quote =

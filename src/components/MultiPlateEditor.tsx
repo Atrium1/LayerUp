@@ -1,5 +1,6 @@
 import type { FilamentSpool, PlateGramLine, TemplatePlate } from '../types'
 import { spoolLabel } from '../lib/stockPricing'
+import { useI18n } from '../i18n/I18nProvider'
 
 type Props = {
   plates: TemplatePlate[]
@@ -18,7 +19,7 @@ function emptyGram(spools: FilamentSpool[]): PlateGramLine {
       costPerKg: first.costPerKg,
     }
   }
-  return { material: 'PLA', color: 'Siyah', grams: 50 }
+  return { material: 'PLA', color: 'Black', grams: 50 }
 }
 
 export function emptyPlate(index: number, spools: FilamentSpool[]): TemplatePlate {
@@ -30,6 +31,8 @@ export function emptyPlate(index: number, spools: FilamentSpool[]): TemplatePlat
 }
 
 export function MultiPlateEditor({ plates, spools, onChange }: Props) {
+  const { t } = useI18n()
+
   function updatePlate(i: number, patch: Partial<TemplatePlate>) {
     const next = plates.map((p, idx) => (idx === i ? { ...p, ...patch } : p))
     onChange(next)
@@ -59,21 +62,23 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
         return (
           <section key={pi} className="card-panel space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-semibold text-moss">{plate.name || `Plate ${pi + 1}`}</h3>
+              <h3 className="font-semibold text-moss">
+                {plate.name || `Plate ${pi + 1}`}
+              </h3>
               {plates.length > 1 && (
                 <button
                   type="button"
                   className="text-xs font-semibold text-clay"
                   onClick={() => onChange(plates.filter((_, i) => i !== pi))}
                 >
-                  Sil
+                  {t('plateRemove')}
                 </button>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div className="field !mb-0">
-                <label>Plate adı</label>
+                <label>{t('plateName')}</label>
                 <input
                   value={plate.name}
                   onChange={(e) => updatePlate(pi, { name: e.target.value })}
@@ -81,7 +86,7 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
                 />
               </div>
               <div className="field !mb-0">
-                <label>Süre (saat)</label>
+                <label>{t('plateHours')}</label>
                 <input
                   type="number"
                   step="0.1"
@@ -94,22 +99,23 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
 
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-leaf">
-                Filament (slicer gram)
+                {t('plateFilamentStock')}
               </p>
               {plate.grams.map((g, gi) => (
-                <div key={gi} className="rounded-xl border border-line bg-white/70 p-3 space-y-2">
+                <div
+                  key={gi}
+                  className="space-y-2 rounded-xl border border-line bg-[var(--app-panel)]/70 p-3"
+                >
                   <div className="field !mb-0">
-                    <label>Filament (stok)</label>
+                    <label>{t('plateFilamentStock')}</label>
                     {spools.length === 0 ? (
-                      <p className="text-sm text-clay">
-                        Stokta filament yok — önce Stok’tan ekle.
-                      </p>
+                      <p className="text-sm text-clay">{t('plateNoFilament')}</p>
                     ) : (
                       <select
                         value={g.spoolId ?? ''}
                         onChange={(e) => selectSpool(pi, gi, e.target.value)}
                       >
-                        <option value="">Seç…</option>
+                        <option value="">{t('quoteSelect')}</option>
                         {spools.map((s) => (
                           <option key={s.id} value={s.id}>
                             {spoolLabel(s)}
@@ -118,9 +124,9 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
                       </select>
                     )}
                   </div>
-                  <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
+                  <div className="grid grid-cols-[1fr_auto] items-end gap-2">
                     <div className="field !mb-0">
-                      <label>Gram</label>
+                      <label>{t('stockGrams')}</label>
                       <input
                         type="number"
                         min={0}
@@ -140,7 +146,7 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
                           })
                         }
                       >
-                        Renk sil
+                        {t('plateRemoveColor')}
                       </button>
                     )}
                   </div>
@@ -149,7 +155,7 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
                       {[spools.find((s) => s.id === g.spoolId)?.brand, g.material, g.color]
                         .filter(Boolean)
                         .join(' · ')}{' '}
-                      · {g.costPerKg} ₺/kg (stoktan)
+                      · {g.costPerKg} ₺/kg {t('fromStock')}
                     </p>
                   )}
                 </div>
@@ -161,12 +167,13 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
                   updatePlate(pi, { grams: [...plate.grams, emptyGram(spools)] })
                 }
               >
-                + Renk / filament satırı (AMS)
+                {t('plateAddColor')}
               </button>
             </div>
 
             <p className="text-xs text-ink/50">
-              Bu plate: {plate.hours}s · {plateGrams.toFixed(0)} g
+              {t('plateThis')} {plate.hours}
+              {t('hoursShort')} · {plateGrams.toFixed(0)} {t('gramsShort')}
             </p>
           </section>
         )
@@ -177,7 +184,7 @@ export function MultiPlateEditor({ plates, spools, onChange }: Props) {
         className="btn-secondary"
         onClick={() => onChange([...plates, emptyPlate(plates.length, spools)])}
       >
-        + Plate ekle
+        {t('plateAdd')}
       </button>
     </div>
   )

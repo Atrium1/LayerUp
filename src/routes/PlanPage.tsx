@@ -1,11 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
-import { tr } from 'date-fns/locale'
 import { Link } from 'react-router-dom'
 import { db } from '../lib/db/dexie'
 import { useProfile } from '../hooks/useWorkshop'
+import { useI18n } from '../i18n/I18nProvider'
+import { enUS, tr } from 'date-fns/locale'
 
 export function PlanPage() {
+  const { t, locale } = useI18n()
+  const dateLocale = locale === 'tr' ? tr : enUS
   const { profile } = useProfile()
   const rows = useLiveQuery(async () => {
     if (!profile) return []
@@ -32,17 +35,17 @@ export function PlanPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-moss">Gün gün plan</h2>
-      <p className="text-sm text-ink/60">Tek yazıcı — plate sırası otomatik dağıtıldı.</p>
+      <h2 className="text-xl font-bold text-moss">{t('planTitle')}</h2>
+      <p className="text-sm text-ink/60">{t('planHint')}</p>
 
       {[...byDay.entries()].length === 0 && (
-        <p className="card-panel p-4 text-sm text-ink/60">Planlı iş yok.</p>
+        <p className="card-panel p-4 text-sm text-ink/60">{t('planEmpty')}</p>
       )}
 
       {[...byDay.entries()].map(([day, items]) => (
         <section key={day}>
           <h3 className="mb-2 font-semibold text-leaf">
-            {format(parseISO(day), 'd MMMM yyyy, EEEE', { locale: tr })}
+            {format(parseISO(day), 'd MMMM yyyy, EEEE', { locale: dateLocale })}
           </h3>
           <div className="space-y-2">
             {items!.map(({ plate, job }) => (

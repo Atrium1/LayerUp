@@ -2,31 +2,51 @@ import { jsPDF } from 'jspdf'
 import type { QuoteBreakdown } from '../types'
 import { formatTry } from './costing'
 
+export type QuoteShareCopy = {
+  hello: (customerName?: string) => string
+  title: (product: string) => string
+  price: (price: string) => string
+  hours: (hours: string) => string
+  filament: (grams: string) => string
+  delivery?: (date: string) => string
+  rush?: (pct: number) => string
+  platesHeader: string
+  lineItems: string
+  closing: string
+  pdfTitle: string
+  pdfPrice: (price: string) => string
+  pdfHours: (hours: string) => string
+  pdfDelivery: (date: string) => string
+  pdfBreakdown: string
+  lineLabel: (key: string) => string
+}
+
 export function buildWhatsAppQuoteText(opts: {
   productName: string
   quote: QuoteBreakdown
   deliveryEstimate?: string
   customerName?: string
   plateLines?: string[]
+  copy: QuoteShareCopy
 }): string {
-  const { productName, quote, deliveryEstimate, customerName, plateLines } = opts
+  const { productName, quote, deliveryEstimate, customerName, plateLines, copy } = opts
   const lines = [
-    `Merhaba${customerName ? ` ${customerName}` : ''},`,
+    copy.hello(customerName),
     ``,
-    `*LayerUp teklif — ${productName}*`,
-    `Fiyat: *${formatTry(quote.finalQuote)}*`,
-    `Tahmini süre: ${quote.printHours.toFixed(1)} saat`,
-    `Filament: ~${quote.filamentBillG.toFixed(0)} g (fire dahil)`,
-    deliveryEstimate ? `Teslim önerisi: ${deliveryEstimate}` : null,
-    quote.rushApplied ? `Ekspres: +%${Math.round(quote.rushPct * 100)}` : null,
+    copy.title(productName),
+    copy.price(formatTry(quote.finalQuote)),
+    copy.hours(quote.printHours.toFixed(1)),
+    copy.filament(quote.filamentBillG.toFixed(0)),
+    deliveryEstimate && copy.delivery ? copy.delivery(deliveryEstimate) : null,
+    quote.rushApplied && copy.rush ? copy.rush(Math.round(quote.rushPct * 100)) : null,
     plateLines && plateLines.length
-      ? ['Plate\'ler:', ...plateLines.map((l) => `• ${l}`)].join('\n')
+      ? [copy.platesHeader, ...plateLines.map((l) => `• ${l}`)].join('\n')
       : null,
     ``,
-    `Kalemler:`,
-    ...quote.lines.map((l) => `• ${l.label}: ${formatTry(l.amount)}`),
+    copy.lineItems,
+    ...quote.lines.map((l) => `• ${copy.lineLabel(l.label)}: ${formatTry(l.amount)}`),
     ``,
-    `Onaylarsanız baskıya alıyoruz.`,
+    copy.closing,
   ].filter(Boolean) as string[]
 
   return lines.join('\n')
@@ -44,23 +64,25 @@ export async function downloadQuotePdf(opts: {
   productName: string
   quote: QuoteBreakdown
   deliveryEstimate?: string
+  copy: QuoteShareCopy
 }) {
+  const { copy } = opts
   const doc = new jsPDF()
   doc.setFontSize(18)
-  doc.text('LayerUp Teklif', 14, 20)
+  doc.text(copy.pdfTitle, 14, 20)
   doc.setFontSize(12)
   doc.text(opts.productName, 14, 30)
-  doc.text(`Fiyat: ${formatTry(opts.quote.finalQuote)}`, 14, 40)
-  doc.text(`Süre: ${opts.quote.printHours.toFixed(1)} saat`, 14, 48)
+  doc.text(copy.pdfPrice(formatTry(opts.quote.finalQuote)), 14, 40)
+  doc.text(copy.pdfHours(opts.quote.printHours.toFixed(1)), 14, 48)
   if (opts.deliveryEstimate) {
-    doc.text(`Teslim: ${opts.deliveryEstimate}`, 14, 56)
+    doc.text(copy.pdfDelivery(opts.deliveryEstimate), 14, 56)
   }
   let y = 70
-  doc.text('Maliyet dökümü:', 14, y)
+  doc.text(copy.pdfBreakdown, 14, y)
   y += 8
   for (const line of opts.quote.lines) {
-    doc.text(`${line.label}: ${formatTry(line.amount)}`, 18, y)
+    doc.text(`${copy.lineLabel(line.label)}: ${formatTry(line.amount)}`, 18, y)
     y += 7
   }
-  doc.save(`layerup-teklif-${opts.productName.replace(/\s+/g, '-')}.pdf`)
+  doc.save(`layerup-quote-${opts.productName.replace(/\s+/g, '-')}.pdf`)
 }
