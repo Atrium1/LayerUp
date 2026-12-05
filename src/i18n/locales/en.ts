@@ -376,6 +376,92 @@ export const en = {
   printersMakePrimary: 'Make primary',
   printersEmpty: 'No printers.',
   jobPrinter: 'Printer',
+
+  // Empty states / CTAs
+  emptyJobsBody: 'Create a job from a template or quote.',
+  emptyJobsCta: 'New job',
+  emptyStockBody: 'Add filament so quotes price from stock.',
+  emptyStockCta: 'Add filament',
+  emptyConsumablesBody: 'Track boxes, nozzles, and other supplies.',
+  emptyConsumablesCta: 'Add supply',
+  emptyPlanBody: 'Queued jobs will appear here day by day.',
+  emptyPlanCta: 'New job',
+  emptyPrintersBody: 'Add another printer when you grow.',
+  emptyPrintersCta: 'Add printer',
+  emptyOrdersBody: 'Customer catalog orders show up here.',
+  emptyOrdersCta: 'Open catalog',
+  emptyProductsBody: 'Save a repeating product once.',
+  emptyProductsCta: 'New product',
+  emptyCustomersBody: 'Customers appear when you create jobs.',
+  emptyCustomersCta: 'New job',
+
+  // Bambu health
+  bambuConnecting: 'Connecting…',
+  bambuIncomplete: 'LAN settings incomplete',
+  bambuRefresh: 'Refresh',
+  bambuFillFromPrinter: 'Filled from primary printer',
+
+  // Quote UX
+  quoteAdvanced: 'Advanced cost inputs',
+  quoteSummary: 'Before convert',
+  quoteReady: 'Ready to convert',
+  quoteJobCreated: 'Job created',
+  jobAdvanced: 'More options',
+
+  // Plan
+  planFilterAll: 'All printers',
+  planAfterQueue: 'Start after queue',
+  planTodayMorning: 'Move to today morning',
+  planConflict: 'Overlaps another plate on this printer. Continue anyway?',
+  planRescheduled: 'Schedule updated',
+
+  // Customers
+  customersTitle: 'Customers',
+  customersOpenJobs: 'open',
+  customersUnpaid: 'unpaid',
+  customersJobs: 'Jobs',
+  customersWhatsApp: 'WhatsApp',
+  customersReorder: 'Reorder last',
+  customersPick: 'Existing customer',
+  customersNewName: 'Or type a new name',
+  moreCustomers: 'Customers',
+
+  // Reports
+  reportsFilament: 'Filament this month',
+  reportsFilamentG: 'grams billed',
+  reportsTopProducts: 'Top products',
+  reportsFailureRate: 'Failure rate',
+  reportsNoData: 'Not enough finished jobs yet.',
+  moreReports: 'Reports / profit',
+
+  // Onboarding
+  onboardTitle: 'Welcome to LayerUp',
+  onboardSkip: 'Skip',
+  onboardNext: 'Next',
+  onboardDone: 'Done',
+  onboardStep1Title: 'Add filament',
+  onboardStep1Body: 'Stock prices power every quote.',
+  onboardStep2Title: 'Make a quote',
+  onboardStep2Body: 'Enter slicer plates and convert to a job.',
+  onboardStep3Title: 'Evening backup',
+  onboardStep3Body: 'Share a JSON file with your friend each night.',
+
+  // Settings health
+  healthTitle: 'Status',
+  healthNotif: 'Notifications',
+  healthBambu: 'Bambu LAN',
+  healthBackup: 'Last backup',
+  healthCalendar: 'Google Calendar',
+  healthOk: 'OK',
+  healthOff: 'Off',
+  healthMissing: 'Missing',
+  healthNever: 'Never',
+
+  // Checklist i18n
+  checklistBed: 'Bed cleaned',
+  checklistFilament: 'Filament / AMS loaded',
+  checklistSupport: 'Support type checked',
+  checklistPlate: 'Plate ready',
 } as const
 
 export type MessageKey = keyof typeof en

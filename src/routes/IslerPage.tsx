@@ -6,6 +6,7 @@ import { useProfile } from '../hooks/useWorkshop'
 import { formatTry } from '../lib/costing'
 import type { JobStatus } from '../types'
 import { useI18n } from '../i18n/I18nProvider'
+import { EmptyState } from '../components/EmptyState'
 
 const filters: Array<JobStatus | 'all'> = [
   'all',
@@ -51,7 +52,7 @@ export function IslerPage() {
           <button
             key={f}
             type="button"
-            className={`chip shrink-0 ${filter === f ? '' : '!bg-white !text-ink/60'}`}
+            className={`chip-filter shrink-0 ${filter === f ? 'is-active' : ''}`}
             onClick={() => setFilter(f)}
           >
             {labels[f]}
@@ -61,13 +62,18 @@ export function IslerPage() {
 
       <div className="space-y-2">
         {(jobs ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">{t('jobsEmpty')}</p>
+          <EmptyState
+            title={t('jobsEmpty')}
+            body={t('emptyJobsBody')}
+            ctaTo="/isler/yeni"
+            ctaLabel={t('emptyJobsCta')}
+          />
         )}
         {(jobs ?? []).map((j) => (
-          <Link key={j.id} to={`/isler/${j.id}`} className="card-panel block p-4">
+          <Link key={j.id} to={`/isler/${j.id}`} className="card-panel block break-words">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="font-semibold">{j.title}</div>
+                <div className="font-semibold break-words">{j.title}</div>
                 <div className="mt-1 flex flex-wrap gap-1">
                   <span className="chip">{labels[j.status]}</span>
                   <span className="chip">{j.payment}</span>

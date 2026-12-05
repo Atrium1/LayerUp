@@ -6,7 +6,8 @@ export function DahaPage() {
   const links = [
     { to: '/teklif', label: t('moreQuote') },
     { to: '/plan', label: t('morePlan') },
-    { to: '/kar', label: t('moreProfit') },
+    { to: '/kar', label: t('moreReports') },
+    { to: '/musteriler', label: t('moreCustomers') },
     { to: '/yazicilar', label: t('printersTitle') },
     { to: '/isyerleri', label: t('moreWorkplaces') },
     { to: '/m', label: t('moreCatalog') },

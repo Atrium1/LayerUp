@@ -12,10 +12,14 @@ import {
   isGoogleCalendarEnabled,
   isGoogleClientConfigured,
 } from '../lib/calendarOutbox'
-import { loadBambuPrefs, saveBambuPrefs } from '../lib/bambu/prefs'
+import {
+  bambuPrefsComplete,
+  loadBambuPrefs,
+  saveBambuPrefs,
+  syncBambuPrefsFromPrimaryPrinter,
+} from '../lib/bambu/prefs'
 import type { BambuLanPrefs } from '../lib/bambu/types'
 import { getBambuStatusClient, isBambuLiveNative } from '../lib/bambu/client'
-import { bambuPrefsComplete } from '../lib/bambu/prefs'
 import { ensureNotificationPermission } from '../lib/backup/scheduleEvening'
 import type { CostSettings, MinPriceMode } from '../types'
 import { joinWorkshopByCode } from '../lib/workshop'
@@ -59,16 +63,46 @@ export function AyarlarPage() {
   const [bambuMsg, setBambuMsg] = useState<string | null>(null)
   const [bambuBusy, setBambuBusy] = useState(false)
   const [notifMsg, setNotifMsg] = useState<string | null>(null)
+  const [notifPerm, setNotifPerm] = useState<string>('default')
 
   useEffect(() => {
     if (settings) setForm(settings)
   }, [settings])
+
+  useEffect(() => {
+    if (typeof Notification !== 'undefined') {
+      setNotifPerm(Notification.permission)
+    }
+  }, [])
 
   function patchBambu(partial: Partial<BambuLanPrefs>) {
     const next = { ...bambu, ...partial }
     setBambu(next)
     saveBambuPrefs(next)
   }
+
+  async function onToggleBambu(enabled: boolean) {
+    if (enabled && profile) {
+      const hadHost = !!bambu.host.trim()
+      const synced = await syncBambuPrefsFromPrimaryPrinter(profile.workshopId)
+      const next = { ...synced, enabled: true }
+      setBambu(next)
+      saveBambuPrefs(next)
+      if (!hadHost && next.host.trim()) {
+        setBambuMsg(t('bambuFillFromPrinter'))
+      }
+      return
+    }
+    patchBambu({ enabled })
+  }
+
+  const bambuHealth = !bambu.enabled
+    ? t('healthOff')
+    : !bambuPrefsComplete(bambu)
+      ? t('bambuIncomplete')
+      : bambu.lastError
+        ? t('bambuOffline')
+        : t('bambuLive')
 
   async function save(e: FormEvent) {
     e.preventDefault()
@@ -134,7 +168,39 @@ export function AyarlarPage() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-moss">{t('settingsTitle')}</h2>
+      <h2 className="text-xl font-bold text-moss break-words">{t('settingsTitle')}</h2>
+
+      <section className="card-panel space-y-2 p-4">
+        <h3 className="font-semibold text-moss">{t('healthTitle')}</h3>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span>{t('healthNotif')}</span>
+          <span className="chip">{notifPerm === 'granted' ? t('healthOk') : t('healthOff')}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span>{t('healthBambu')}</span>
+          <span className={`chip ${bambuHealth === t('bambuIncomplete') ? 'warn' : ''}`}>
+            {bambuHealth}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span>{t('healthBackup')}</span>
+          <span className="chip">
+            {hizalama.lastExportAt
+              ? format(parseISO(hizalama.lastExportAt), 'd MMM HH:mm', { locale: dateLocale })
+              : t('healthNever')}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span>{t('healthCalendar')}</span>
+          <span className="chip">
+            {!isGoogleClientConfigured()
+              ? t('healthMissing')
+              : isGoogleCalendarEnabled() && getGoogleAccessToken()
+                ? t('settingsGcalConnected')
+                : t('settingsGcalDisconnected')}
+          </span>
+        </div>
+      </section>
 
       <section className="card-panel space-y-3 p-4">
         <h3 className="font-semibold text-moss">{t('settingsAppearance')}</h3>
@@ -323,14 +389,17 @@ export function AyarlarPage() {
             <p className="mt-1 text-xs text-clay">{t('bambuWebOnly')}</p>
           )}
         </div>
-        <label className="flex items-center gap-2 text-sm font-semibold">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
             checked={bambu.enabled}
-            onChange={(e) => patchBambu({ enabled: e.target.checked })}
+            onChange={(e) => void onToggleBambu(e.target.checked)}
           />
           {t('bambuEnabled')}
         </label>
+        {bambu.enabled && !bambuPrefsComplete(bambu) && (
+          <p className="chip warn">{t('bambuIncomplete')}</p>
+        )}
         <div className="field !mb-0">
           <label>{t('bambuHost')}</label>
           <input
@@ -392,6 +461,9 @@ export function AyarlarPage() {
           onClick={async () => {
             const ok = await ensureNotificationPermission()
             setNotifMsg(ok ? t('notifPermissionOk') : t('notifPermissionDenied'))
+            if (typeof Notification !== 'undefined') {
+              setNotifPerm(Notification.permission)
+            }
           }}
         >
           {t('notifPermission')}

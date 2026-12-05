@@ -9,6 +9,7 @@ import { id, nowIso } from '../lib/id'
 import { COMMON_FILAMENT_BRANDS } from '../lib/stockPricing'
 import { useI18n } from '../i18n/I18nProvider'
 import type { ConsumableCategory } from '../types'
+import { EmptyState } from '../components/EmptyState'
 
 export function StokPage() {
   const { t } = useI18n()
@@ -128,13 +129,25 @@ export function StokPage() {
           </datalist>
 
           <div className="space-y-2">
+            {(spools ?? []).length === 0 && (
+              <EmptyState
+                title={t('stockTitle')}
+                body={t('emptyStockBody')}
+                ctaLabel={t('emptyStockCta')}
+                onCta={() =>
+                  document.getElementById('stock-add-filament')?.scrollIntoView({
+                    behavior: 'smooth',
+                  })
+                }
+              />
+            )}
             {(spools ?? []).map((s) => {
               const low = s.remainingGrams <= s.lowStockGrams
               return (
                 <div key={s.id} className="card-panel p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold">
+                      <div className="font-semibold break-words">
                         {s.brand ? `${s.brand} · ` : ''}
                         {s.material} · {s.color}
                       </div>
@@ -178,7 +191,8 @@ export function StokPage() {
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     <button
                       type="button"
-                      className="btn-secondary !py-2 text-xs"
+                      className="btn-secondary btn-icon !py-2 text-xs"
+                      aria-label="+100g"
                       onClick={() =>
                         profile &&
                         void applyStockMovement({
@@ -194,7 +208,8 @@ export function StokPage() {
                     </button>
                     <button
                       type="button"
-                      className="btn-secondary !py-2 text-xs"
+                      className="btn-secondary btn-icon !py-2 text-xs"
+                      aria-label="-50g"
                       onClick={() =>
                         profile &&
                         void applyStockMovement({
@@ -226,7 +241,11 @@ export function StokPage() {
             })}
           </div>
 
-          <form className="card-panel space-y-2 p-4" onSubmit={addFilament}>
+          <form
+            id="stock-add-filament"
+            className="card-panel space-y-2 p-4"
+            onSubmit={addFilament}
+          >
             <h3 className="font-semibold">{t('stockAdd')}</h3>
             <div className="field">
               <label>{t('stockBrand')}</label>
@@ -276,7 +295,16 @@ export function StokPage() {
           <h3 className="font-semibold text-moss">{t('consumablesTitle')}</h3>
           <div className="space-y-2">
             {(consumables ?? []).length === 0 && (
-              <p className="card-panel p-4 text-sm text-ink/60">{t('consumablesEmpty')}</p>
+              <EmptyState
+                title={t('consumablesTitle')}
+                body={t('emptyConsumablesBody')}
+                ctaLabel={t('emptyConsumablesCta')}
+                onCta={() =>
+                  document.getElementById('stock-add-consumable')?.scrollIntoView({
+                    behavior: 'smooth',
+                  })
+                }
+              />
             )}
             {(consumables ?? []).map((c) => {
               const low = c.qty <= c.lowStockQty
@@ -284,7 +312,7 @@ export function StokPage() {
                 <div key={c.id} className="card-panel space-y-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="font-semibold">{c.name}</div>
+                      <div className="font-semibold break-words">{c.name}</div>
                       <div className="text-xs text-ink/60">
                         {c.category}
                         {c.defaultPackaging ? ` · ${t('consumablesDefaultPack')}` : ''}
@@ -295,7 +323,8 @@ export function StokPage() {
                   <div className="grid grid-cols-4 gap-2">
                     <button
                       type="button"
-                      className="btn-secondary !py-2 text-xs"
+                      className="btn-secondary btn-icon !py-2 text-xs"
+                      aria-label="+1"
                       onClick={() =>
                         profile && void adjustConsumableQty(profile.workshopId, c.id, 1)
                       }
@@ -304,7 +333,8 @@ export function StokPage() {
                     </button>
                     <button
                       type="button"
-                      className="btn-secondary !py-2 text-xs"
+                      className="btn-secondary btn-icon !py-2 text-xs"
+                      aria-label="+5"
                       onClick={() =>
                         profile && void adjustConsumableQty(profile.workshopId, c.id, 5)
                       }
@@ -313,7 +343,8 @@ export function StokPage() {
                     </button>
                     <button
                       type="button"
-                      className="btn-secondary !py-2 text-xs"
+                      className="btn-secondary btn-icon !py-2 text-xs"
+                      aria-label="-1"
                       onClick={() =>
                         profile && void adjustConsumableQty(profile.workshopId, c.id, -1)
                       }
@@ -338,7 +369,11 @@ export function StokPage() {
             })}
           </div>
 
-          <form className="card-panel space-y-2 p-4" onSubmit={onAddConsumable}>
+          <form
+            id="stock-add-consumable"
+            className="card-panel space-y-2 p-4"
+            onSubmit={onAddConsumable}
+          >
             <h3 className="font-semibold">{t('consumablesAdd')}</h3>
             <div className="field">
               <label>{t('consumablesName')}</label>

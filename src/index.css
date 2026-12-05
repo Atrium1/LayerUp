@@ -42,7 +42,7 @@
   --app-leaf: #6bc49a;
   --app-mint: #1a3d30;
   --app-sand: #0c1612;
-  --app-clay: #e8925c;
+  --app-clay: #f0a070;
   --app-line: #243830;
   --app-card: rgba(18, 36, 28, 0.88);
   --app-panel: #14241c;
@@ -51,11 +51,15 @@
   --app-nav: rgba(12, 22, 18, 0.96);
   --app-header: rgba(12, 22, 18, 0.92);
   --app-field-label: #9db8aa;
-  --app-chip-warn-bg: #3d2a1c;
-  --app-chip-danger-bg: #3d1c1c;
-  --app-chip-danger: #f0a0a0;
-  --app-banner-bg: #3d2a1c;
+  --app-chip-warn-bg: #4a3220;
+  --app-chip-danger-bg: #4a2222;
+  --app-chip-danger: #ffb4b4;
+  --app-banner-bg: #4a3220;
   color-scheme: dark;
+}
+
+[data-theme="dark"] .chip {
+  color: #c8e6d8;
 }
 
 html,
@@ -89,6 +93,16 @@ body {
   background: var(--app-card);
   border: 1px solid var(--app-line);
   border-radius: 1rem;
+  padding: 1rem;
+}
+
+.card-panel.card-tight {
+  padding: 0.65rem 0.85rem;
+}
+
+.break-words {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .btn-primary {
@@ -99,6 +113,7 @@ body {
   font-weight: 600;
   width: 100%;
   border: none;
+  min-height: 2.75rem;
 }
 
 [data-theme="dark"] .btn-primary {
@@ -117,6 +132,63 @@ body {
   padding: 0.75rem 1rem;
   font-weight: 600;
   width: 100%;
+  min-height: 2.75rem;
+}
+
+.btn-icon {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chip-filter {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--app-line);
+  background: var(--app-panel);
+  color: var(--app-ink);
+}
+
+.chip-filter.is-active {
+  background: var(--app-mint);
+  color: var(--app-moss);
+  border-color: var(--app-leaf);
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 0.85rem;
+  padding: 0.55rem 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--app-ink) 55%, transparent);
+  text-decoration: none;
+}
+
+.nav-link-active {
+  background: var(--app-mint);
+  color: var(--app-moss);
+  box-shadow: inset 0 -2px 0 var(--app-leaf);
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-leaf);
+  outline-offset: 2px;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.chip-filter:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--app-leaf);
+  outline-offset: 2px;
 }
 
 .field {

@@ -31,7 +31,16 @@ export function IsYeniPage() {
     [profile?.workshopId],
   )
 
+  const customers = useLiveQuery(
+    async () =>
+      profile
+        ? db.customers.where('workshopId').equals(profile.workshopId).toArray()
+        : [],
+    [profile?.workshopId],
+  )
+
   const [templateId, setTemplateId] = useState(params.get('template') ?? '')
+  const [existingCustomerId, setExistingCustomerId] = useState('')
   const [customerName, setCustomerName] = useState('')
   const [phone, setPhone] = useState('')
   const [delivery, setDelivery] = useState<'pickup' | 'cargo'>('pickup')
@@ -53,6 +62,16 @@ export function IsYeniPage() {
     if (tpl) setTemplateId(tpl)
   }, [params])
 
+  function pickCustomer(cid: string) {
+    setExistingCustomerId(cid)
+    if (!cid) return
+    const c = (customers ?? []).find((x) => x.id === cid)
+    if (c) {
+      setCustomerName(c.name)
+      setPhone(c.phone ?? '')
+    }
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (!profile) return
@@ -64,13 +83,18 @@ export function IsYeniPage() {
     setBusy(true)
     setError(null)
     try {
-      let customerId: string | null = null
-      if (customerName.trim()) {
+      let customerId: string | null = existingCustomerId || null
+      if (!customerId && customerName.trim()) {
         customerId = id()
         await db.customers.add({
           id: customerId,
           workshopId: profile.workshopId,
           name: customerName.trim(),
+          phone: phone || undefined,
+          updatedAt: nowIso(),
+        })
+      } else if (customerId && phone) {
+        await db.customers.update(customerId, {
           phone: phone || undefined,
           updatedAt: nowIso(),
         })
@@ -85,7 +109,7 @@ export function IsYeniPage() {
         address,
         printerId: printerId || undefined,
       })
-      navigate(`/isler/${job.id}`)
+      navigate(`/isler/${job.id}`, { state: { flash: 'created' } })
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -95,7 +119,7 @@ export function IsYeniPage() {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit}>
-      <h2 className="text-xl font-bold text-moss">{t('jobNew')}</h2>
+      <h2 className="text-xl font-bold text-moss break-words">{t('jobNew')}</h2>
       {error && <p className="chip danger">{error}</p>}
 
       <div className="field">
@@ -114,48 +138,77 @@ export function IsYeniPage() {
         </select>
       </div>
 
-      {(printers ?? []).length > 0 && (
-        <div className="field">
-          <label>{t('jobPrinter')}</label>
-          <select value={printerId} onChange={(e) => setPrinterId(e.target.value)}>
-            {(printers ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-                {p.isPrimary ? ` (${t('printersPrimary')})` : ''}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="field">
+        <label>{t('customersPick')}</label>
+        <select
+          value={existingCustomerId}
+          onChange={(e) => pickCustomer(e.target.value)}
+        >
+          <option value="">{t('customersNewName')}</option>
+          {(customers ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.phone ? ` · ${c.phone}` : ''}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="field">
         <label>{t('jobCustomer')}</label>
-        <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+        <input
+          value={customerName}
+          onChange={(e) => {
+            setCustomerName(e.target.value)
+            if (existingCustomerId) setExistingCustomerId('')
+          }}
+        />
       </div>
       <div className="field">
         <label>{t('jobPhone')}</label>
         <input value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
-      <div className="field">
-        <label>{t('jobDelivery')}</label>
-        <select
-          value={delivery}
-          onChange={(e) => setDelivery(e.target.value as 'pickup' | 'cargo')}
-        >
-          <option value="pickup">{t('jobPickup')}</option>
-          <option value="cargo">{t('jobCargo')}</option>
-        </select>
-      </div>
-      {delivery === 'cargo' && (
-        <div className="field">
-          <label>{t('jobAddress')}</label>
-          <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} />
+
+      <details className="card-panel p-3">
+        <summary className="cursor-pointer font-semibold text-moss">
+          {t('jobAdvanced')}
+        </summary>
+        <div className="mt-3 space-y-2">
+          {(printers ?? []).length > 0 && (
+            <div className="field">
+              <label>{t('jobPrinter')}</label>
+              <select value={printerId} onChange={(e) => setPrinterId(e.target.value)}>
+                {(printers ?? []).map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                    {p.isPrimary ? ` (${t('printersPrimary')})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <div className="field">
+            <label>{t('jobDelivery')}</label>
+            <select
+              value={delivery}
+              onChange={(e) => setDelivery(e.target.value as 'pickup' | 'cargo')}
+            >
+              <option value="pickup">{t('jobPickup')}</option>
+              <option value="cargo">{t('jobCargo')}</option>
+            </select>
+          </div>
+          {delivery === 'cargo' && (
+            <div className="field">
+              <label>{t('jobAddress')}</label>
+              <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} />
+            </div>
+          )}
+          <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
+            {t('jobExpress')}
+          </label>
         </div>
-      )}
-      <label className="flex items-center gap-2 text-sm font-semibold">
-        <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-        {t('jobExpress')}
-      </label>
+      </details>
 
       <button type="submit" className="btn-primary" disabled={busy}>
         {busy ? t('jobCreating') : t('jobCreate')}

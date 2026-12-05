@@ -13,6 +13,7 @@ import { db } from '../lib/db/dexie'
 import { nowIso } from '../lib/id'
 import type { PrinterBambuLan } from '../types'
 import { loadBambuPrefs, saveBambuPrefs } from '../lib/bambu/prefs'
+import { EmptyState } from '../components/EmptyState'
 
 export function YazicilarPage() {
   const { t } = useI18n()
@@ -55,7 +56,14 @@ export function YazicilarPage() {
 
       <div className="space-y-2">
         {(printers ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">{t('printersEmpty')}</p>
+          <EmptyState
+            title={t('printersTitle')}
+            body={t('emptyPrintersBody')}
+            ctaLabel={t('emptyPrintersCta')}
+            onCta={() =>
+              document.getElementById('printers-add')?.scrollIntoView({ behavior: 'smooth' })
+            }
+          />
         )}
         {(printers ?? []).map((p) => (
           <PrinterCard
@@ -75,7 +83,7 @@ export function YazicilarPage() {
         ))}
       </div>
 
-      <form className="card-panel space-y-2 p-4" onSubmit={onAdd}>
+      <form id="printers-add" className="card-panel space-y-2 p-4" onSubmit={onAdd}>
         <h3 className="font-semibold">{t('printersAdd')}</h3>
         <div className="field">
           <label>{t('printersName')}</label>

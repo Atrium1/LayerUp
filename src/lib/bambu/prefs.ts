@@ -1,3 +1,4 @@
+import { ensurePrimaryPrinter } from '../printers'
 import { DEFAULT_BAMBU_PREFS, type BambuLanPrefs } from './types'
 
 export const BAMBU_PREFS_KEY = 'layerup_bambu_lan'
@@ -33,4 +34,27 @@ export function bambuPrefsComplete(prefs: BambuLanPrefs): boolean {
     prefs.accessCode.trim().length > 0 &&
     prefs.serial.trim().length > 0
   )
+}
+
+/** Copy LAN fields from primary printer when prefs host/serial empty. */
+export async function syncBambuPrefsFromPrimaryPrinter(
+  workshopId: string,
+): Promise<BambuLanPrefs> {
+  const prefs = loadBambuPrefs()
+  const primary = await ensurePrimaryPrinter(workshopId)
+  if (!primary.bambu) return prefs
+  const next: BambuLanPrefs = {
+    ...prefs,
+    host: prefs.host.trim() || primary.bambu.host,
+    accessCode: prefs.accessCode.trim() || primary.bambu.accessCode,
+    serial: prefs.serial.trim() || primary.bambu.serial,
+  }
+  saveBambuPrefs(next)
+  return next
+}
+
+export function pushBambuPrefsToStorage(partial: Partial<BambuLanPrefs>) {
+  const next = { ...loadBambuPrefs(), ...partial }
+  saveBambuPrefs(next)
+  return next
 }

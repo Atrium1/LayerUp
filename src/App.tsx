@@ -18,6 +18,8 @@ import { IsyerleriPage } from './routes/IsyerleriPage'
 import { MusteriKatalogPage } from './routes/MusteriKatalogPage'
 import { SiparislerPage } from './routes/SiparislerPage'
 import { YazicilarPage } from './routes/YazicilarPage'
+import { MusterilerPage } from './routes/MusterilerPage'
+import { MusteriDetailPage } from './routes/MusteriDetailPage'
 import { useEffect } from 'react'
 import { getProfile } from './lib/workshop'
 import { flushCalendarOutbox } from './lib/calendarOutbox'
@@ -59,6 +61,8 @@ export default function App() {
               <Route path="isyerleri" element={<IsyerleriPage />} />
               <Route path="yazicilar" element={<YazicilarPage />} />
               <Route path="siparisler" element={<SiparislerPage />} />
+              <Route path="musteriler" element={<MusterilerPage />} />
+              <Route path="musteriler/:id" element={<MusteriDetailPage />} />
               <Route path="ayarlar" element={<AyarlarPage />} />
               <Route path="daha" element={<DahaPage />} />
             </Route>

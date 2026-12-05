@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { format, parseISO } from 'date-fns'
 import { enUS, tr as trLocale } from 'date-fns/locale'
@@ -17,15 +17,20 @@ import { id, nowIso } from '../lib/id'
 import type { PaymentStatus } from '../types'
 import { pushReminder } from '../lib/notifications'
 import { useI18n } from '../i18n/I18nProvider'
+import { checklistLabel } from '../lib/checklistI18n'
 
 export function IsDetailPage() {
   const { t, locale } = useI18n()
   const dateLocale = locale === 'tr' ? trLocale : enUS
   const { id: jobId } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const fileRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
   const [failNote, setFailNote] = useState('')
+  const [flash, setFlash] = useState(
+    () => (location.state as { flash?: string } | null)?.flash === 'created',
+  )
 
   const job = useLiveQuery(async () => (jobId ? db.jobs.get(jobId) : undefined), [jobId])
   const plates = useLiveQuery(
@@ -40,6 +45,10 @@ export function IsDetailPage() {
   const photos = useLiveQuery(
     async () => (jobId ? db.jobPhotos.where('jobId').equals(jobId).toArray() : []),
     [jobId],
+  )
+  const customer = useLiveQuery(
+    async () => (job?.customerId ? db.customers.get(job.customerId) : undefined),
+    [job?.customerId],
   )
 
   if (!job) {
@@ -81,9 +90,26 @@ export function IsDetailPage() {
         </Link>
       </div>
 
+      {flash && (
+        <button
+          type="button"
+          className="chip"
+          onClick={() => setFlash(false)}
+          aria-label={t('quoteJobCreated')}
+        >
+          {t('quoteJobCreated')} ×
+        </button>
+      )}
       {error && <p className="chip danger">{error}</p>}
       {job.quoteSnapshot.belowFloor && (
         <p className="chip warn">{t('jobMinPriceWarn')}</p>
+      )}
+      {job.customerId && (
+        <p className="text-sm">
+          <Link className="font-semibold text-leaf" to={`/musteriler/${job.customerId}`}>
+            {customer?.name ?? t('customersTitle')}
+          </Link>
+        </p>
       )}
 
       <QuoteBreakdownView quote={job.quoteSnapshot} />
@@ -152,7 +178,7 @@ export function IsDetailPage() {
                           void db.jobPlates.update(p.id, { checklist })
                         }}
                       />
-                      {c.label}
+                      {checklistLabel(c.id, c.label, t)}
                     </label>
                   </li>
                 ))}
@@ -222,7 +248,7 @@ export function IsDetailPage() {
             className="btn-primary col-span-2"
             onClick={async () => {
               const { job: next } = await reorderJob(job.id)
-              navigate(`/isler/${next.id}`)
+              navigate(`/isler/${next.id}`, { state: { flash: 'created' } })
             }}
           >
             {t('jobReorder')}

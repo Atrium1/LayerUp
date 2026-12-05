@@ -6,6 +6,7 @@ import { formatTry } from '../lib/costing'
 import { calculateQuote } from '../lib/costing'
 import { useLiveCost } from '../hooks/useWorkshop'
 import { useI18n } from '../i18n/I18nProvider'
+import { EmptyState } from '../components/EmptyState'
 
 export function UrunlerPage() {
   const { t } = useI18n()
@@ -37,28 +38,33 @@ export function UrunlerPage() {
 
       <div className="space-y-2">
         {(templates ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">{t('productsEmpty')}</p>
+          <EmptyState
+            title={t('productsTitle')}
+            body={t('emptyProductsBody')}
+            ctaTo="/urunler/yeni"
+            ctaLabel={t('emptyProductsCta')}
+          />
         )}
-        {(templates ?? []).map((t) => {
+        {(templates ?? []).map((tpl) => {
           const quote =
             settings &&
             calculateQuote({
-              plates: t.plates,
-              amsWastePct: t.amsWastePct,
-              packagingCost: t.packagingCost,
-              laborMinutes: t.laborMinutes,
-              marginPct: t.marginOverride ?? settings.defaultMarginPct,
+              plates: tpl.plates,
+              amsWastePct: tpl.amsWastePct,
+              packagingCost: tpl.packagingCost,
+              laborMinutes: tpl.laborMinutes,
+              marginPct: tpl.marginOverride ?? settings.defaultMarginPct,
               settings,
             })
           return (
-            <Link key={t.id} to={`/urunler/${t.id}`} className="card-panel block p-4">
+            <Link key={tpl.id} to={`/urunler/${tpl.id}`} className="card-panel block p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="font-semibold">{t.name}</div>
+                  <div className="font-semibold break-words">{tpl.name}</div>
                   <div className="text-xs text-ink/60">
-                    {t.plates.length} plate ·{' '}
-                    {t.plates.reduce((s, p) => s + p.hours, 0).toFixed(1)} saat
-                    {t.isCatalogVisible ? ' · katalogda' : ''}
+                    {tpl.plates.length} plate ·{' '}
+                    {tpl.plates.reduce((s, p) => s + p.hours, 0).toFixed(1)} saat
+                    {tpl.isCatalogVisible ? ' · katalogda' : ''}
                   </div>
                 </div>
                 {quote && (

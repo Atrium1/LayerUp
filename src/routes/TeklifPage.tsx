@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db/dexie'
 import { useProfile, useLiveCost } from '../hooks/useWorkshop'
-import { calculateQuote } from '../lib/costing'
+import { calculateQuote, formatTry } from '../lib/costing'
 import { QuoteBreakdownView } from '../components/QuoteBreakdownView'
 import { MultiPlateEditor, emptyPlate } from '../components/MultiPlateEditor'
 import { PlateSummaryTable } from '../components/PlateSummaryTable'
@@ -37,7 +37,7 @@ export function TeklifPage() {
         ? db.templates
             .where('workshopId')
             .equals(profile.workshopId)
-            .filter((t) => !t.archivedAt)
+            .filter((tpl) => !tpl.archivedAt)
             .toArray()
         : [],
     [profile?.workshopId],
@@ -95,9 +95,8 @@ export function TeklifPage() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
 
-  // Seed first plate with stock when spools load once
   const activeSpools = spools ?? []
-  const template = templates?.find((t) => t.id === templateId)
+  const template = templates?.find((tpl) => tpl.id === templateId)
 
   const workingPlates = useMemo(() => {
     if (mode === 'template' && template) {
@@ -207,7 +206,6 @@ export function TeklifPage() {
         await db.templates.add(row)
         tpl = row
       } else {
-        // refresh template plates with stock-enriched data for this job path
         tpl = { ...tpl, plates: workingPlates }
       }
       const { job } = await createJobFromTemplate({
@@ -215,7 +213,7 @@ export function TeklifPage() {
         template: tpl,
         rushApplied: rush,
       })
-      navigate(`/isler/${job.id}`)
+      navigate(`/isler/${job.id}`, { state: { flash: 'created' } })
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e))
     } finally {
@@ -226,7 +224,7 @@ export function TeklifPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-xl font-bold text-moss">{t('quoteTitle')}</h2>
+        <h2 className="text-xl font-bold text-moss break-words">{t('quoteTitle')}</h2>
         <p className="text-sm text-ink/60">{t('quoteHint')}</p>
       </div>
 
@@ -278,42 +276,47 @@ export function TeklifPage() {
             onChange={setPlates}
           />
 
-          <div className="card-panel grid grid-cols-2 gap-2 p-3">
-            <div className="field !mb-0">
-              <label>{t('quoteAmsWaste')}</label>
-              <input
-                type="number"
-                step="0.01"
-                value={ams}
-                onChange={(e) => setAms(Number(e.target.value))}
-              />
+          <details className="card-panel p-3">
+            <summary className="cursor-pointer font-semibold text-moss">
+              {t('quoteAdvanced')}
+            </summary>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="field !mb-0">
+                <label>{t('quoteAmsWaste')}</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={ams}
+                  onChange={(e) => setAms(Number(e.target.value))}
+                />
+              </div>
+              <div className="field !mb-0">
+                <label>{t('quotePackaging')}</label>
+                <input
+                  type="number"
+                  value={packaging}
+                  onChange={(e) => setPackaging(Number(e.target.value))}
+                />
+              </div>
+              <div className="field !mb-0">
+                <label>{t('quoteLaborMin')}</label>
+                <input
+                  type="number"
+                  value={laborMin}
+                  onChange={(e) => setLaborMin(Number(e.target.value))}
+                />
+              </div>
+              <div className="field !mb-0">
+                <label>{t('quoteMargin')}</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={margin}
+                  onChange={(e) => setMargin(Number(e.target.value))}
+                />
+              </div>
             </div>
-            <div className="field !mb-0">
-              <label>{t('quotePackaging')}</label>
-              <input
-                type="number"
-                value={packaging}
-                onChange={(e) => setPackaging(Number(e.target.value))}
-              />
-            </div>
-            <div className="field !mb-0">
-              <label>{t('quoteLaborMin')}</label>
-              <input
-                type="number"
-                value={laborMin}
-                onChange={(e) => setLaborMin(Number(e.target.value))}
-              />
-            </div>
-            <div className="field !mb-0">
-              <label>{t('quoteMargin')}</label>
-              <input
-                type="number"
-                step="0.01"
-                value={margin}
-                onChange={(e) => setMargin(Number(e.target.value))}
-              />
-            </div>
-          </div>
+          </details>
         </>
       )}
 
@@ -324,20 +327,10 @@ export function TeklifPage() {
         </p>
       )}
 
-      <label className="flex items-center gap-2 text-sm font-semibold">
+      <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
         {t('quoteRush')} (+%{Math.round((settings?.rushPct ?? 0.25) * 100)})
       </label>
-
-      {missing.length > 0 && (
-        <div className="card-panel space-y-1 p-3">
-          <p className="chip warn">{t('quoteMissingStock')}</p>
-          <p className="text-sm text-ink/70">{missing.join(', ')}</p>
-          <Link to="/stok" className="text-sm font-semibold text-leaf">
-            {t('quoteAddStock')}
-          </Link>
-        </div>
-      )}
 
       {workingPlates.length > 0 && settings && (
         <PlateSummaryTable
@@ -348,56 +341,89 @@ export function TeklifPage() {
       )}
 
       {quote && <QuoteBreakdownView quote={quote} />}
-      {delivery && (
-        <p className="text-sm text-ink/60">
-          {t('quoteDelivery')} {delivery}
-        </p>
+
+      {quote && (
+        <section className="card-panel sticky bottom-20 z-10 space-y-2 border-leaf/30 bg-[var(--app-panel)] p-4 shadow-md">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-leaf">
+            {t('quoteSummary')}
+          </h3>
+          <p className="text-2xl font-bold text-moss">{formatTry(quote.finalQuote)}</p>
+          {delivery && (
+            <p className="text-sm text-ink/70">
+              {t('quoteDelivery')} {delivery}
+            </p>
+          )}
+          {missing.length > 0 && (
+            <div className="space-y-1">
+              <p className="chip warn">{t('quoteMissingStock')}</p>
+              <p className="text-xs text-ink/70 break-words">{missing.join(', ')}</p>
+              <Link to="/stok" className="text-sm font-semibold text-leaf">
+                {t('quoteAddStock')}
+              </Link>
+            </div>
+          )}
+          {quote.belowFloor && (
+            <p className="chip warn">{t('quoteBelowMin')}</p>
+          )}
+          {missing.length === 0 && !quote.belowFloor && (
+            <p className="text-xs font-semibold text-leaf">{t('quoteReady')}</p>
+          )}
+        </section>
       )}
 
       {msg && <p className="chip">{msg}</p>}
 
-      {quote && (
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() =>
-              openWhatsApp(
-                buildWhatsAppQuoteText({
+      <div className="grid grid-cols-1 gap-2">
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={busy || (!template && mode === 'template') || workingPlates.length === 0}
+          onClick={() => void createJob()}
+        >
+          {busy ? '…' : t('quoteCreateJob')}
+        </button>
+
+        {quote && (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                openWhatsApp(
+                  buildWhatsAppQuoteText({
+                    productName: displayName,
+                    quote,
+                    deliveryEstimate: delivery,
+                    plateLines: workingPlates.map(
+                      (p, i) =>
+                        `${p.name || `Plate ${i + 1}`}: ${p.hours}s, ${p.grams
+                          .map((g) => `${g.color} ${g.grams}g`)
+                          .join(' + ')}`,
+                    ),
+                    copy: shareCopy,
+                  }),
+                )
+              }
+            >
+              {t('quoteWhatsApp')}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                void downloadQuotePdf({
                   productName: displayName,
                   quote,
                   deliveryEstimate: delivery,
-                  plateLines: workingPlates.map(
-                    (p, i) =>
-                      `${p.name || `Plate ${i + 1}`}: ${p.hours}s, ${p.grams
-                        .map((g) => `${g.color} ${g.grams}g`)
-                        .join(' + ')}`,
-                  ),
                   copy: shareCopy,
-                }),
-              )
-            }
-          >
-            {t('quoteWhatsApp')}
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() =>
-              void downloadQuotePdf({
-                productName: displayName,
-                quote,
-                deliveryEstimate: delivery,
-                copy: shareCopy,
-              })
-            }
-          >
-            {t('quotePdf')}
-          </button>
-        </div>
-      )}
+                })
+              }
+            >
+              {t('quotePdf')}
+            </button>
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 gap-2">
         {mode === 'slicer' && (
           <button
             type="button"
@@ -408,14 +434,6 @@ export function TeklifPage() {
             {t('quoteSaveTemplate')}
           </button>
         )}
-        <button
-          type="button"
-          className="btn-primary"
-          disabled={busy || (!template && mode === 'template') || workingPlates.length === 0}
-          onClick={() => void createJob()}
-        >
-          {busy ? '…' : t('quoteCreateJob')}
-        </button>
       </div>
     </div>
   )

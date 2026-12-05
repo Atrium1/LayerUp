@@ -17,7 +17,7 @@ export function HomePage() {
   const { profile } = useProfile()
   const workshopId = profile?.workshopId
   const machine = useMachine(workshopId)
-  const { snap, live } = useBambuLive(true)
+  const { snap, phase, live, refresh } = useBambuLive(true, workshopId)
 
   const printers = useLiveQuery(
     async () =>
@@ -69,50 +69,58 @@ export function HomePage() {
     [workshopId],
   )
 
-  const usingLive = live
-  const liveOffline = usingLive && (!snap.connected || snap.status === 'offline')
+  const statusLabel =
+    phase === 'connecting'
+      ? t('bambuConnecting')
+      : phase === 'incomplete'
+        ? t('bambuIncomplete')
+        : phase === 'offline'
+          ? t('bambuOffline')
+          : phase === 'live'
+            ? snap.status === 'printing'
+              ? t('homePrinting')
+              : snap.status === 'idle'
+                ? t('homeIdle')
+                : t('bambuLive')
+            : machine?.status === 'printing'
+              ? t('homePrinting')
+              : machine?.status === 'maintenance'
+                ? t('homeMaintenance')
+                : t('homeIdle')
 
-  const statusLabel = usingLive
-    ? liveOffline
-      ? t('bambuOffline')
-      : snap.status === 'printing'
-        ? t('homePrinting')
-        : snap.status === 'idle'
-          ? t('homeIdle')
-          : t('bambuOffline')
-    : machine?.status === 'printing'
-      ? t('homePrinting')
-      : machine?.status === 'maintenance'
-        ? t('homeMaintenance')
-        : t('homeIdle')
-
-  const chipWarn =
-    usingLive
-      ? snap.status === 'printing' && snap.connected
-      : machine?.status === 'printing'
-
-  const machineTitle = primaryPrinter?.name ?? 'A1 Combo'
+  const chipWarn = phase === 'live' && snap.status === 'printing'
+  const chipOffline = phase === 'offline' || phase === 'incomplete'
 
   return (
     <div className="space-y-4">
       <HizalamaBanner />
-      <section className="card-panel p-4">
-        <div className="flex items-center justify-between">
+      <section className="card-panel !p-5">
+        <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-leaf">
             {t('homeMachine')}
           </p>
           <span className="text-[10px] font-semibold uppercase text-ink/45">
-            {usingLive ? t('bambuLive') : t('bambuManual')}
+            {live ? t('bambuLive') : t('bambuManual')}
           </span>
         </div>
-        <div className="mt-1 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-moss">{machineTitle}</h2>
-          <span className={`chip ${chipWarn ? 'warn' : ''}`}>{statusLabel}</span>
+        <div className="mt-2 flex items-start justify-between gap-2">
+          <h2 className="text-3xl font-bold leading-tight text-moss break-words">
+            {primaryPrinter?.name ?? 'A1 Combo'}
+          </h2>
+          <span
+            className={`chip shrink-0 ${chipWarn ? 'warn' : ''} ${chipOffline ? 'danger' : ''}`}
+          >
+            {statusLabel}
+          </span>
         </div>
 
-        {usingLive && snap.connected && snap.status === 'printing' && (
-          <div className="mt-2 space-y-1 text-sm text-ink/80">
-            {snap.printName && <p className="font-semibold">{snap.printName}</p>}
+        {phase === 'connecting' && (
+          <p className="mt-3 text-sm text-ink/60">{t('bambuConnecting')}</p>
+        )}
+
+        {phase === 'live' && snap.status === 'printing' && (
+          <div className="mt-3 space-y-1 text-sm text-ink/80">
+            {snap.printName && <p className="font-semibold break-words">{snap.printName}</p>}
             {snap.progressPct != null && (
               <p>
                 {t('bambuProgress')}: {snap.progressPct.toFixed(0)}%
@@ -126,9 +134,9 @@ export function HomePage() {
           </div>
         )}
 
-        {usingLive && liveOffline && (
-          <p className="mt-2 text-sm text-clay">
-            {t('bambuOffline')}
+        {(phase === 'offline' || phase === 'incomplete') && (
+          <p className="mt-3 text-sm text-clay break-words">
+            {phase === 'incomplete' ? t('bambuIncomplete') : t('bambuOffline')}
             {snap.lastSeenAt
               ? ` · ${t('bambuStale')} ${format(parseISO(snap.lastSeenAt), 'HH:mm', { locale: dateLocale })}`
               : ''}
@@ -136,9 +144,20 @@ export function HomePage() {
           </p>
         )}
 
-        {!usingLive &&
+        {live && (
+          <button
+            type="button"
+            className="btn-secondary mt-3 !py-2 text-sm"
+            onClick={() => void refresh()}
+            aria-label={t('bambuRefresh')}
+          >
+            {t('bambuRefresh')}
+          </button>
+        )}
+
+        {!live &&
           (activeJob ? (
-            <p className="mt-2 text-sm text-ink/80">
+            <p className="mt-3 text-sm text-ink/80">
               {t('homeNow')}{' '}
               <Link
                 className="font-semibold text-leaf underline"
@@ -148,10 +167,10 @@ export function HomePage() {
               </Link>
             </p>
           ) : (
-            <p className="mt-2 text-sm text-ink/60">{t('homeNoActive')}</p>
+            <p className="mt-3 text-sm text-ink/60">{t('homeNoActive')}</p>
           ))}
 
-        {!usingLive && (
+        {!live && (
           <p className="mt-1 text-xs text-ink/50">
             {t('homeTotalPrint')} {(machine?.cumulativePrintHours ?? 0).toFixed(1)}{' '}
             {t('homeHours')}
@@ -177,11 +196,11 @@ export function HomePage() {
         </div>
         <div className="space-y-2">
           {(todayPlates ?? []).length === 0 && (
-            <p className="card-panel p-3 text-sm text-ink/60">{t('homeNoPlatesToday')}</p>
+            <p className="card-panel card-tight text-sm text-ink/60">{t('homeNoPlatesToday')}</p>
           )}
           {(todayPlates ?? []).map((p) => (
-            <Link key={p.id} to={`/isler/${p.jobId}`} className="card-panel block p-3">
-              <div className="font-semibold">{p.name}</div>
+            <Link key={p.id} to={`/isler/${p.jobId}`} className="card-panel card-tight block">
+              <div className="font-semibold text-sm break-words">{p.name}</div>
               <div className="text-xs text-ink/60">
                 {p.hours}
                 {t('hoursShort')} ·{' '}
@@ -195,50 +214,48 @@ export function HomePage() {
       </section>
 
       {(low ?? []).length > 0 && (
-        <section className="card-panel p-4">
-          <h3 className="font-semibold text-clay">{t('homeLowStock')}</h3>
-          <ul className="mt-2 space-y-1 text-sm">
+        <section className="card-panel card-tight">
+          <h3 className="text-sm font-semibold text-clay">{t('homeLowStock')}</h3>
+          <ul className="mt-1 space-y-0.5 text-xs text-ink/70">
             {(low ?? []).map((s) => (
               <li key={s.id}>
-                {s.material} {s.color} — {s.remainingGrams.toFixed(0)} {t('gramsShort')}
+                {s.material} {s.color} — {s.remainingGrams.toFixed(0)}
+                {t('gramsShort')}
               </li>
             ))}
           </ul>
-          <Link to="/stok" className="mt-2 inline-block text-sm font-semibold text-leaf">
+          <Link to="/stok" className="mt-1 inline-block text-xs font-semibold text-leaf">
             {t('homeGoStock')}
           </Link>
         </section>
       )}
 
       {(lowCons ?? []).length > 0 && (
-        <section className="card-panel p-4">
-          <h3 className="font-semibold text-clay">{t('homeLowConsumables')}</h3>
-          <ul className="mt-2 space-y-1 text-sm">
+        <section className="card-panel card-tight">
+          <h3 className="text-sm font-semibold text-clay">{t('homeLowConsumables')}</h3>
+          <ul className="mt-1 space-y-0.5 text-xs text-ink/70">
             {(lowCons ?? []).map((c) => (
               <li key={c.id}>
                 {c.name} — {c.qty} pcs
               </li>
             ))}
           </ul>
-          <Link to="/stok" className="mt-2 inline-block text-sm font-semibold text-leaf">
-            {t('homeGoStock')}
-          </Link>
         </section>
       )}
 
       {(reminders ?? []).length > 0 && (
         <section>
-          <h3 className="mb-2 font-semibold text-moss">{t('homeReminders')}</h3>
-          <div className="space-y-2">
+          <h3 className="mb-1 text-sm font-semibold text-moss">{t('homeReminders')}</h3>
+          <div className="space-y-1.5">
             {(reminders ?? []).slice(0, 5).map((r) => (
               <button
                 key={r.id}
                 type="button"
-                className="card-panel w-full p-3 text-left"
+                className="card-panel card-tight w-full text-left"
                 onClick={() => void markReminderRead(r.id)}
               >
-                <div className="font-semibold">{r.title}</div>
-                <div className="text-sm text-ink/70">{r.body}</div>
+                <div className="text-sm font-semibold break-words">{r.title}</div>
+                <div className="text-xs text-ink/60 break-words">{r.body}</div>
               </button>
             ))}
           </div>

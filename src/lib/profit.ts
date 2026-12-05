@@ -12,6 +12,26 @@ export interface ProfitSummary {
   jobCount: number
 }
 
+export interface FilamentMonthStats {
+  filamentBillG: number
+  filamentCost: number
+}
+
+export interface TopTemplateRow {
+  templateId: string
+  name: string
+  revenue: number
+  profit: number
+  jobCount: number
+}
+
+export interface FailureRateStats {
+  failed: number
+  finished: number
+  rate: number
+  wasteValue: number
+}
+
 export async function profitForRange(
   workshopId: string,
   from: Date,
@@ -49,7 +69,9 @@ export async function profitForRange(
 
   const failureWasteValue = failures.reduce((s, f) => {
     const job = jobs.find((j) => j.id === f.jobId)
-    const perG = job ? job.quoteSnapshot.filamentCost / Math.max(job.quoteSnapshot.filamentNetG, 1) : 0.4
+    const perG = job
+      ? job.quoteSnapshot.filamentCost / Math.max(job.quoteSnapshot.filamentNetG, 1)
+      : 0.4
     return s + f.wastedGrams * perG
   }, 0)
 
@@ -78,6 +100,90 @@ export async function weeklyProfit(workshopId: string) {
 export async function monthlyProfit(workshopId: string) {
   const now = new Date()
   return profitForRange(workshopId, startOfMonth(now), endOfMonth(now))
+}
+
+async function monthJobs(workshopId: string) {
+  const now = new Date()
+  const from = startOfMonth(now)
+  const to = endOfMonth(now)
+  return db.jobs
+    .where('workshopId')
+    .equals(workshopId)
+    .filter((j) => isWithinInterval(new Date(j.updatedAt), { start: from, end: to }))
+    .toArray()
+}
+
+export async function filamentMonthStats(workshopId: string): Promise<FilamentMonthStats> {
+  const jobs = (await monthJobs(workshopId)).filter(
+    (j) => j.status === 'done' || j.status === 'delivered',
+  )
+  let filamentBillG = 0
+  let filamentCost = 0
+  for (const j of jobs) {
+    filamentBillG += j.quoteSnapshot.filamentBillG ?? 0
+    filamentCost += j.quoteSnapshot.filamentCost
+  }
+  return { filamentBillG, filamentCost }
+}
+
+export async function topTemplatesByProfit(
+  workshopId: string,
+  limit = 5,
+): Promise<TopTemplateRow[]> {
+  const jobs = (await monthJobs(workshopId)).filter(
+    (j) => j.status === 'done' || j.status === 'delivered',
+  )
+  const byTpl = new Map<
+    string,
+    { revenue: number; cost: number; jobCount: number; name: string }
+  >()
+  for (const j of jobs) {
+    const key = j.templateId || j.title
+    const snap = j.quoteSnapshot
+    const cost =
+      snap.filamentCost + snap.electricityCost + snap.laborCost + snap.overheadCost
+    const cur = byTpl.get(key) ?? {
+      revenue: 0,
+      cost: 0,
+      jobCount: 0,
+      name: j.title,
+    }
+    cur.revenue += j.finalPrice
+    cur.cost += cost
+    cur.jobCount += 1
+    byTpl.set(key, cur)
+  }
+  const templates = await db.templates.where('workshopId').equals(workshopId).toArray()
+  const nameMap = new Map(templates.map((t) => [t.id, t.name]))
+  return [...byTpl.entries()]
+    .map(([templateId, v]) => ({
+      templateId,
+      name: nameMap.get(templateId) ?? v.name,
+      revenue: v.revenue,
+      profit: v.revenue - v.cost,
+      jobCount: v.jobCount,
+    }))
+    .sort((a, b) => b.profit - a.profit)
+    .slice(0, limit)
+}
+
+export async function failureRateMonth(workshopId: string): Promise<FailureRateStats> {
+  const jobs = await monthJobs(workshopId)
+  const failed = jobs.filter((j) => j.status === 'failed').length
+  const finished = jobs.filter(
+    (j) => j.status === 'done' || j.status === 'delivered' || j.status === 'failed',
+  ).length
+  const month = await profitForRange(
+    workshopId,
+    startOfMonth(new Date()),
+    endOfMonth(new Date()),
+  )
+  return {
+    failed,
+    finished,
+    rate: finished > 0 ? failed / finished : 0,
+    wasteValue: month.failureWasteValue,
+  }
 }
 
 export async function templatePriceSuggestion(templateId: string) {

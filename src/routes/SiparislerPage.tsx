@@ -5,6 +5,7 @@ import { useProfile } from '../hooks/useWorkshop'
 import { createJobFromTemplate } from '../lib/jobs'
 import { id, nowIso } from '../lib/id'
 import { useI18n } from '../i18n/I18nProvider'
+import { EmptyState } from '../components/EmptyState'
 
 export function SiparislerPage() {
   const { t } = useI18n()
@@ -63,7 +64,12 @@ export function SiparislerPage() {
       <h2 className="text-xl font-bold text-moss">{t('ordersTitle')}</h2>
       <div className="space-y-2">
         {(orders ?? []).length === 0 && (
-          <p className="card-panel p-4 text-sm text-ink/60">{t('ordersEmpty')}</p>
+          <EmptyState
+            title={t('ordersTitle')}
+            body={t('emptyOrdersBody')}
+            ctaTo="/m"
+            ctaLabel={t('emptyOrdersCta')}
+          />
         )}
         {(orders ?? []).map((o) => (
           <div key={o.id} className="card-panel space-y-2 p-4">
