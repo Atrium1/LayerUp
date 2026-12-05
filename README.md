@@ -9,7 +9,8 @@
 [![Android APK](https://img.shields.io/badge/Android-APK-0f3d2e?style=for-the-badge&logo=android&logoColor=c8e6d8)](docs/ANDROID_SIDELOAD.md)
 [![Offline First](https://img.shields.io/badge/Offline-First-1f6b4f?style=for-the-badge)](#)
 [![No Play Store](https://img.shields.io/badge/Play%20Store-Not%20required-c45c26?style=for-the-badge&logo=googleplay&logoColor=white)](docs/ANDROID_SIDELOAD.md)
-[![UI](https://img.shields.io/badge/UI-Turkish-c8e6d8?style=for-the-badge&labelColor=0f3d2e&color=1f6b4f)](#)
+[![UI](https://img.shields.io/badge/UI-TR_%2B_EN-c8e6d8?style=for-the-badge&labelColor=0f3d2e&color=1f6b4f)](#)
+[![Theme](https://img.shields.io/badge/Theme-Light_%2F_Dark-1f6b4f?style=for-the-badge&labelColor=0f3d2e)](#)
 
 <p>
   <a href="#-quick-start"><img src="https://img.shields.io/badge/▶_Get_started-0f3d2e?style=for-the-badge" alt="Get started" /></a>
@@ -56,6 +57,7 @@ on one phone, offline, launched from an APK icon.
 | ![](https://img.shields.io/badge/2-Jobs_&_Plan-1f6b4f?style=flat-square) | Plate queue, checklist, machine status |
 | ![](https://img.shields.io/badge/3-Filament-c45c26?style=flat-square) | Brand · color · grams · ₺/kg · low-stock alerts |
 | ![](https://img.shields.io/badge/4-Evening_sync-7fb89a?style=flat-square&labelColor=0f3d2e) | Nightly JSON backup → friend’s phone |
+| ![](https://img.shields.io/badge/5-UI-c8e6d8?style=flat-square&labelColor=0f3d2e) | Turkish + English · light / dark / system |
 
 ---
 
@@ -93,6 +95,11 @@ on one phone, offline, launched from an APK icon.
 <tr>
 <td><img src="https://img.shields.io/badge/Workshop-0f3d2e?style=for-the-badge" alt="Workshop" /></td>
 <td>Product templates, profit summary, maintenance, suppliers, customer catalog <code>/m</code></td>
+<td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
+</tr>
+<tr>
+<td><img src="https://img.shields.io/badge/Language_%26_Theme-1f6b4f?style=for-the-badge" alt="i18n" /></td>
+<td>TR / EN UI, light · dark · system theme — Settings → Appearance &amp; language (persisted)</td>
 <td><img src="https://img.shields.io/badge/✓_Ready-1f6b4f?style=flat-square" alt="Ready" /></td>
 </tr>
 <tr>
