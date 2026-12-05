@@ -104,7 +104,7 @@ on one phone, offline, launched from an APK icon.
 </tr>
 <tr>
 <td><img src="https://img.shields.io/badge/Cloud-6b7280?style=for-the-badge" alt="Cloud" /></td>
-<td>Google Calendar / Supabase — optional, not required</td>
+<td>Google Calendar — optional, not required (evening file sync is primary)</td>
 <td><img src="https://img.shields.io/badge/Optional-c8e6d8?style=flat-square&labelColor=6b7280&color=0f3d2e" alt="Optional" /></td>
 </tr>
 </tbody>

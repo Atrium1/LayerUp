@@ -10,17 +10,13 @@ import {
   isGoogleCalendarEnabled,
   setGoogleCalendarEnabled,
 } from '../lib/calendarOutbox'
-import { isSupabaseConfigured, syncWorkshop } from '../lib/sync/supabase'
 import type { CostSettings, MinPriceMode } from '../types'
 import { joinWorkshopByCode } from '../lib/workshop'
 import { loadHizalamaPrefs, saveHizalamaPrefs } from '../lib/backup/prefs'
 import type { HizalamaPrefs } from '../lib/backup/types'
 import { exportAndShare } from '../lib/backup/native'
 import { importBackup, parseBackupJson } from '../lib/backup/importBackup'
-import {
-  ensureNotificationPermission,
-  scheduleEveningHizalama,
-} from '../lib/backup/scheduleEvening'
+import { scheduleEveningHizalama } from '../lib/backup/scheduleEvening'
 import { format, parseISO } from 'date-fns'
 import { enUS, tr as trLocale } from 'date-fns/locale'
 import { useI18n } from '../i18n/I18nProvider'
@@ -51,7 +47,7 @@ export function AyarlarPage() {
   const [gcalMsg, setGcalMsg] = useState<string | null>(null)
   const [inviteEmail, setInviteEmail] = useState('')
   const [joinCode, setJoinCode] = useState('')
-  const [syncMsg, setSyncMsg] = useState<string | null>(null)
+  const [workshopMsg, setWorkshopMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (settings) setForm(settings)
@@ -270,7 +266,7 @@ export function AyarlarPage() {
             onClick={() => {
               const text = `LayerUp\n${workshop?.inviteCode}`
               void navigator.clipboard?.writeText(text)
-              setSyncMsg(t('settingsCopy'))
+              setWorkshopMsg(t('settingsCopy'))
             }}
           >
             {t('settingsCopy')}
@@ -290,16 +286,16 @@ export function AyarlarPage() {
                   'Operator',
                 )
                 await refresh()
-                setSyncMsg(t('settingsJoin'))
+                setWorkshopMsg(t('settingsJoin'))
               } catch (e) {
-                setSyncMsg(e instanceof Error ? e.message : String(e))
+                setWorkshopMsg(e instanceof Error ? e.message : String(e))
               }
             }}
           >
             {t('settingsJoin')}
           </button>
         </details>
-        {syncMsg && <p className="text-sm text-ink/70">{syncMsg}</p>}
+        {workshopMsg && <p className="text-sm text-ink/70">{workshopMsg}</p>}
       </section>
 
       <form className="card-panel space-y-2 p-4" onSubmit={save}>
@@ -407,28 +403,6 @@ export function AyarlarPage() {
               {t('settingsStatus')}{' '}
               {isGoogleCalendarEnabled() ? t('settingsOn') : t('settingsOff')}
             </p>
-          </section>
-
-          <section className="card-panel space-y-2 p-4 opacity-90">
-            <h3 className="font-semibold">{t('settingsSupabase')}</h3>
-            <p className="text-xs text-ink/60">{t('settingsSupabaseHint')}</p>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={async () => {
-                await ensureNotificationPermission()
-                if (!profile) return
-                if (!isSupabaseConfigured()) {
-                  setSyncMsg('no env')
-                  return
-                }
-                const r = await syncWorkshop(profile.workshopId)
-                setSyncMsg(r.ok ? 'ok' : 'skip')
-              }}
-            >
-              {t('settingsSyncTry')}
-            </button>
-            {syncMsg && <p className="text-sm">{syncMsg}</p>}
           </section>
         </>
       )}
