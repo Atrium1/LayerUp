@@ -16,7 +16,7 @@ export default defineConfig({
         short_name: 'LayerUp',
         description: '3D baskı iş yönetimi — teklif, plan, stok',
         theme_color: '#0f3d2e',
-        background_color: '#f4f7f5',
+        background_color: '#0f3d2e',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -26,11 +26,13 @@ export default defineConfig({
             src: '/icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: '/icons/icon-512.png',

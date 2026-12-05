@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { Logo } from './Logo'
 
 const links = [
   { to: '/', label: 'Ana', end: true },
@@ -12,11 +13,11 @@ export function Layout() {
   return (
     <div className="safe-bottom min-h-dvh">
       <header className="sticky top-0 z-20 border-b border-line/80 bg-sand/90 px-4 py-3 backdrop-blur">
-        <div className="flex items-baseline justify-between">
-          <h1 className="font-display text-xl font-bold tracking-tight text-moss">
-            LayerUp
+        <div className="flex items-center justify-between">
+          <h1 className="m-0">
+            <Logo size={32} />
           </h1>
-          <span className="text-xs text-leaf/80">A1 Combo</span>
+          <span className="text-xs font-medium text-leaf/80">A1 Combo</span>
         </div>
       </header>
       <main className="px-4 py-4">

@@ -7,6 +7,7 @@ import { useProfile, useLiveCost } from '../hooks/useWorkshop'
 import { calculateQuote, formatTry } from '../lib/costing'
 import { id, nowIso } from '../lib/id'
 import type { ProductTemplate } from '../types'
+import { Logo } from '../components/Logo'
 
 export function MusteriKatalogPage() {
   const { profile } = useProfile()
@@ -53,7 +54,7 @@ export function MusteriKatalogPage() {
   if (doneId) {
     return (
       <div className="mx-auto max-w-md space-y-4 px-4 py-8">
-        <h1 className="text-2xl font-bold text-moss">LayerUp</h1>
+        <Logo size={36} />
         <p className="card-panel p-4">Siparişin alındı. Onay sonrası üretime alınacak.</p>
         <button type="button" className="btn-primary" onClick={() => setDoneId(null)}>
           Kataloğa dön
@@ -112,8 +113,8 @@ export function MusteriKatalogPage() {
     <div className="mx-auto max-w-md space-y-4 px-4 py-6">
       <div>
         <p className="text-xs font-semibold uppercase tracking-wide text-leaf">Müşteri</p>
-        <h1 className="text-3xl font-bold text-moss">LayerUp</h1>
-        <p className="text-sm text-ink/70">Katalogdan sipariş ver.</p>
+        <Logo size={40} />
+        <p className="mt-2 text-sm text-ink/70">Katalogdan sipariş ver.</p>
       </div>
       {(templates ?? []).length === 0 && (
         <p className="card-panel p-4 text-sm">
